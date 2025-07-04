@@ -1,0 +1,48 @@
+import { type Ingredient } from "@shared/schema";
+
+export const INGREDIENT_CATEGORIES = {
+  PROTEIN: "protein",
+  VEGGIE: "veggie",
+  CARB: "carb",
+} as const;
+
+export const NUTRIENT_COLORS = {
+  iron: "bg-red-400",
+  b12: "bg-orange-400",
+  protein: "bg-red-400",
+  niacin: "bg-yellow-400",
+  omega3: "bg-blue-400",
+  choline: "bg-purple-400",
+  fiber: "bg-gray-400",
+  vitaminC: "bg-green-400",
+  folate: "bg-yellow-400",
+  vitaminK: "bg-green-400",
+  betaCarotene: "bg-orange-400",
+  lycopene: "bg-red-400",
+  hydration: "bg-blue-400",
+  potassium: "bg-gray-400",
+  energy: "bg-amber-400",
+  manganese: "bg-brown-400",
+  antioxidants: "bg-purple-400",
+} as const;
+
+export const getNutrientColor = (nutrient: string): string => {
+  return NUTRIENT_COLORS[nutrient as keyof typeof NUTRIENT_COLORS] || "bg-gray-400";
+};
+
+export const getCategoryColor = (category: string): string => {
+  const colors = {
+    protein: "bg-red-50 border-red-200",
+    veggie: "bg-green-50 border-green-200",
+    carb: "bg-yellow-50 border-yellow-200",
+  };
+  return colors[category as keyof typeof colors] || "bg-gray-50 border-gray-200";
+};
+
+export const getRandomIngredient = (ingredients: Ingredient[], category: string): Ingredient | null => {
+  const categoryIngredients = ingredients.filter(i => i.category === category);
+  if (categoryIngredients.length === 0) return null;
+  
+  const randomIndex = Math.floor(Math.random() * categoryIngredients.length);
+  return categoryIngredients[randomIndex];
+};

@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(30, 40%, 98%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(25, 25%, 95%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 13%, 91%);
+  --input: hsl(20, 13%, 91%);
+  --primary: hsl(14, 100%, 67%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(25, 25%, 95%);
+  --secondary-foreground: hsl(24, 9.8%, 10%);
+  --accent: hsl(25, 25%, 95%);
+  --accent-foreground: hsl(24, 9.8%, 10%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
+  --radius: 0.75rem;
+  
+  /* Monument Valley inspired colors */
+  --coral-400: hsl(14, 100%, 67%);
+  --coral-500: hsl(14, 100%, 62%);
+  --coral-600: hsl(14, 100%, 57%);
+  --pastel-pink: hsl(350, 100%, 85%);
+  --pastel-mint: hsl(142, 52%, 82%);
+  --pastel-sky: hsl(190, 46%, 80%);
+  --pastel-peach: hsl(25, 100%, 85%);
+  --cream: hsl(30, 100%, 97%);
+  --monument-teal: hsl(172, 56%, 40%);
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(14, 100%, 67%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer components {
+  .monument-gradient {
+    background: linear-gradient(135deg, hsl(14, 100%, 67%) 0%, hsl(25, 100%, 85%) 100%);
+  }
+  
+  .geometric-shadow {
+    box-shadow: 
+      0 4px 8px rgba(0,0,0,0.1),
+      4px 4px 12px rgba(255,107,91,0.25);
+  }
+  
+  .isometric-card {
+    transform: perspective(1000px) rotateX(2deg) rotateY(1deg);
+    transition: transform 0.3s ease;
+  }
+  
+  .isometric-card:hover {
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1.02);
+  }
+  
+  .slot-wheel {
+    perspective: 1000px;
+  }
+  
+  .slot-item {
+    backface-visibility: hidden;
+    transition: transform 0.3s ease;
+  }
+  
+  .floating-element {
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  .floating-element:nth-child(2) {
+    animation-delay: 1s;
+  }
+  
+  .floating-element:nth-child(3) {
+    animation-delay: 2s;
+  }
+}
+
+@layer utilities {
+  .text-coral-400 { color: hsl(14, 100%, 67%); }
+  .text-coral-500 { color: hsl(14, 100%, 62%); }
+  .text-coral-600 { color: hsl(14, 100%, 57%); }
+  .bg-coral-400 { background-color: hsl(14, 100%, 67%); }
+  .bg-coral-500 { background-color: hsl(14, 100%, 62%); }
+  .bg-coral-600 { background-color: hsl(14, 100%, 57%); }
+  .bg-pastel-pink { background-color: hsl(350, 100%, 85%); }
+  .bg-pastel-mint { background-color: hsl(142, 52%, 82%); }
+  .bg-pastel-sky { background-color: hsl(190, 46%, 80%); }
+  .bg-pastel-peach { background-color: hsl(25, 100%, 85%); }
+  .bg-cream { background-color: hsl(30, 100%, 97%); }
+  .border-coral-400 { border-color: hsl(14, 100%, 67%); }
+  .border-coral-500 { border-color: hsl(14, 100%, 62%); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes spin-slot {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-200px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes pulse-gentle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+.animate-spin-slot {
+  animation: spin-slot 1s ease-out;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-gentle {
+  animation: pulse-gentle 2s ease-in-out infinite;
+}

@@ -1,0 +1,161 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb } from "lucide-react";
+import { type Recipe } from "@shared/schema";
+
+interface RecipeCardProps {
+  recipe: Recipe;
+  isLoading?: boolean;
+  onShuffle?: () => void;
+}
+
+export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardProps) {
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  if (isLoading) {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <Skeleton className="w-full h-48 sm:h-64 rounded-xl mb-6" />
+        <div className="text-center mb-6">
+          <Skeleton className="h-8 w-3/4 mx-auto mb-2" />
+          <Skeleton className="h-4 w-1/2 mx-auto" />
+        </div>
+        <div className="grid grid-cols-3 gap-4 mb-6">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-16 rounded-lg" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="max-w-2xl mx-auto"
+    >
+      {/* Recipe Image */}
+      <div className="relative overflow-hidden rounded-xl mb-6 geometric-shadow">
+        {!imageLoaded && (
+          <Skeleton className="absolute inset-0 w-full h-48 sm:h-64" />
+        )}
+        <img
+          src={recipe.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400"}
+          alt={recipe.title}
+          className={`w-full h-48 sm:h-64 object-cover transition-opacity duration-300 ${
+            imageLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
+          onLoad={() => setImageLoaded(true)}
+        />
+      </div>
+
+      {/* Recipe Header */}
+      <div className="text-center mb-6">
+        <h4 className="text-2xl font-bold text-gray-800 mb-3">{recipe.title}</h4>
+        <div className="flex justify-center items-center space-x-6 text-sm text-gray-600">
+          <div className="flex items-center space-x-1">
+            <Clock className="w-4 h-4" />
+            <span>{recipe.cookingTime} mins</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <Users className="w-4 h-4" />
+            <span>{recipe.servings} servings</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <Flame className="w-4 h-4" />
+            <span>{recipe.calories} cal</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Nutrition Highlights */}
+      <div className="grid grid-cols-3 gap-4 mb-6">
+        <Card className="bg-red-50 border-red-200">
+          <CardContent className="p-3 text-center">
+            <div className="text-red-600 font-bold text-lg">{recipe.protein}g</div>
+            <div className="text-xs text-gray-600">Protein</div>
+          </CardContent>
+        </Card>
+        <Card className="bg-blue-50 border-blue-200">
+          <CardContent className="p-3 text-center">
+            <div className="text-blue-600 font-bold text-lg">{recipe.fiber}g</div>
+            <div className="text-xs text-gray-600">Fiber</div>
+          </CardContent>
+        </Card>
+        <Card className="bg-yellow-50 border-yellow-200">
+          <CardContent className="p-3 text-center">
+            <div className="text-yellow-600 font-bold text-lg">{recipe.carbs}g</div>
+            <div className="text-xs text-gray-600">Carbs</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Ingredients */}
+      <div className="mb-6">
+        <h5 className="font-semibold text-gray-800 mb-3">Ingredients</h5>
+        <div className="space-y-2">
+          {recipe.ingredients?.map((ingredient, index) => (
+            <div key={index} className="flex items-center space-x-2 text-sm text-gray-600">
+              <div className="w-2 h-2 bg-coral-400 rounded-full"></div>
+              <span>{ingredient.amount} {ingredient.name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Instructions */}
+      {recipe.instructions && recipe.instructions.length > 0 && (
+        <div className="mb-6">
+          <h5 className="font-semibold text-gray-800 mb-3">Instructions</h5>
+          <div className="space-y-2">
+            {recipe.instructions.map((instruction, index) => (
+              <div key={index} className="flex items-start space-x-3 text-sm text-gray-600">
+                <Badge variant="outline" className="min-w-6 h-6 rounded-full p-0 flex items-center justify-center">
+                  {index + 1}
+                </Badge>
+                <span>{instruction}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Cooking Tips */}
+      {recipe.cookingTips && (
+        <Card className="bg-pastel-mint/20 border-pastel-mint/30 mb-6">
+          <CardContent className="p-4">
+            <h5 className="font-semibold text-gray-800 mb-2 flex items-center">
+              <Lightbulb className="w-4 h-4 mr-2 text-yellow-500" />
+              Cooking Tips
+            </h5>
+            <p className="text-sm text-gray-600">{recipe.cookingTips}</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Action Buttons */}
+      <div className="flex space-x-3">
+        <Button
+          className="flex-1 bg-coral-500 hover:bg-coral-600 text-white font-semibold py-3 px-6 rounded-xl transition-colors geometric-shadow"
+        >
+          <Heart className="w-4 h-4 mr-2" />
+          Save Recipe
+        </Button>
+        <Button
+          variant="outline"
+          className="flex-1 bg-white hover:bg-gray-50 border-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-xl transition-colors"
+          onClick={onShuffle}
+        >
+          <RotateCcw className="w-4 h-4 mr-2" />
+          Shuffle Recipe
+        </Button>
+      </div>
+    </motion.div>
+  );
+}

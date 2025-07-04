@@ -1,0 +1,238 @@
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dice1, Lock, Unlock } from "lucide-react";
+import { type Ingredient } from "@shared/schema";
+
+interface SlotMachineProps {
+  ingredients: Ingredient[];
+  onSelectionChange: (selection: {
+    protein: Ingredient | null;
+    veggie: Ingredient | null;
+    carb: Ingredient | null;
+  }) => void;
+  selectedIngredients: {
+    protein: Ingredient | null;
+    veggie: Ingredient | null;
+    carb: Ingredient | null;
+  };
+}
+
+export default function SlotMachine({ ingredients, onSelectionChange, selectedIngredients }: SlotMachineProps) {
+  const [lockedWheels, setLockedWheels] = useState<Set<string>>(new Set());
+  const [spinning, setSpinning] = useState(false);
+
+  const categories = {
+    protein: ingredients.filter(i => i.category === "protein"),
+    veggie: ingredients.filter(i => i.category === "veggie"),
+    carb: ingredients.filter(i => i.category === "carb"),
+  };
+
+  // Initialize with first ingredient from each category
+  useEffect(() => {
+    if (categories.protein.length > 0 && categories.veggie.length > 0 && categories.carb.length > 0) {
+      if (!selectedIngredients.protein && !selectedIngredients.veggie && !selectedIngredients.carb) {
+        onSelectionChange({
+          protein: categories.protein[0],
+          veggie: categories.veggie[0],
+          carb: categories.carb[0],
+        });
+      }
+    }
+  }, [ingredients]);
+
+  const toggleLock = (wheel: string) => {
+    const newLockedWheels = new Set(lockedWheels);
+    if (newLockedWheels.has(wheel)) {
+      newLockedWheels.delete(wheel);
+    } else {
+      newLockedWheels.add(wheel);
+    }
+    setLockedWheels(newLockedWheels);
+  };
+
+  const spin = () => {
+    setSpinning(true);
+    const newSelection = { ...selectedIngredients };
+
+    // Only spin unlocked wheels
+    Object.keys(categories).forEach((category) => {
+      if (!lockedWheels.has(category)) {
+        const categoryIngredients = categories[category as keyof typeof categories];
+        const randomIndex = Math.floor(Math.random() * categoryIngredients.length);
+        newSelection[category as keyof typeof newSelection] = categoryIngredients[randomIndex];
+      }
+    });
+
+    onSelectionChange(newSelection);
+
+    setTimeout(() => {
+      setSpinning(false);
+    }, 1000);
+  };
+
+  const getNutrientColor = (nutrient: string) => {
+    const colorMap: { [key: string]: string } = {
+      'iron': 'bg-red-400',
+      'b12': 'bg-orange-400',
+      'protein': 'bg-red-400',
+      'niacin': 'bg-yellow-400',
+      'omega3': 'bg-blue-400',
+      'choline': 'bg-purple-400',
+      'fiber': 'bg-gray-400',
+      'vitaminC': 'bg-green-400',
+      'folate': 'bg-yellow-400',
+      'vitaminK': 'bg-green-400',
+      'betaCarotene': 'bg-orange-400',
+      'lycopene': 'bg-red-400',
+      'hydration': 'bg-blue-400',
+      'potassium': 'bg-gray-400',
+      'energy': 'bg-amber-400',
+      'manganese': 'bg-brown-400',
+      'antioxidants': 'bg-purple-400',
+    };
+    return colorMap[nutrient] || 'bg-gray-400';
+  };
+
+  const renderWheel = (category: string, ingredient: Ingredient | null) => {
+    const isLocked = lockedWheels.has(category);
+    const categoryColor = {
+      protein: 'bg-red-50 border-red-100',
+      veggie: 'bg-green-50 border-green-100',
+      carb: 'bg-yellow-50 border-yellow-100',
+    }[category];
+
+    return (
+      <div key={category} className="slot-wheel relative">
+        <div className={`bg-white rounded-xl p-4 text-center relative overflow-hidden ${categoryColor}`}>
+          <div className="absolute top-2 right-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => toggleLock(category)}
+              className={`w-8 h-8 p-0 rounded-full transition-colors ${
+                isLocked 
+                  ? 'bg-coral-200 hover:bg-coral-300' 
+                  : 'bg-gray-200 hover:bg-gray-300'
+              }`}
+            >
+              {isLocked ? (
+                <Lock className="w-3 h-3 text-coral-600" />
+              ) : (
+                <Unlock className="w-3 h-3 text-gray-600" />
+              )}
+            </Button>
+          </div>
+          
+          <h4 className="font-semibold text-gray-800 mb-3 text-sm capitalize">
+            {category === 'veggie' ? 'Vegetables' : category}
+          </h4>
+          
+          <div className="slot-items">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={ingredient?.id || 'empty'}
+                initial={{ y: spinning && !isLocked ? -50 : 0, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: spinning && !isLocked ? 50 : 0, opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="slot-item"
+              >
+                {ingredient ? (
+                  <div className={`p-3 rounded-lg border ${categoryColor}`}>
+                    <div className="text-3xl mb-2">{ingredient.emoji}</div>
+                    <div className="text-sm font-medium text-gray-700 mb-2">
+                      {ingredient.name}
+                    </div>
+                    <div className="flex justify-center space-x-1">
+                      {ingredient.nutrients?.slice(0, 3).map((nutrient, index) => (
+                        <div
+                          key={index}
+                          className={`w-2 h-2 rounded-full ${getNutrientColor(nutrient)}`}
+                          title={nutrient}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-3 rounded-lg border border-gray-200 bg-gray-50">
+                    <div className="text-3xl mb-2">❓</div>
+                    <div className="text-sm font-medium text-gray-500">
+                      No ingredient
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Slot Machine Frame */}
+      <div className="monument-gradient rounded-2xl p-6 sm:p-8 geometric-shadow">
+        <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border-2 border-white/20">
+          <div className="grid grid-cols-3 gap-4 mb-6">
+            {renderWheel('protein', selectedIngredients.protein)}
+            {renderWheel('veggie', selectedIngredients.veggie)}
+            {renderWheel('carb', selectedIngredients.carb)}
+          </div>
+
+          {/* Spin Button */}
+          <div className="text-center">
+            <Button
+              onClick={spin}
+              disabled={spinning}
+              className="bg-white hover:bg-gray-50 text-coral-600 font-bold py-4 px-8 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 geometric-shadow"
+            >
+              <div className="flex items-center justify-center space-x-2">
+                <motion.div
+                  animate={{ rotate: spinning ? 360 : 0 }}
+                  transition={{ duration: 1, repeat: spinning ? Infinity : 0, ease: "linear" }}
+                >
+                  <Dice1 className="w-6 h-6" />
+                </motion.div>
+                <span className="text-lg">{spinning ? 'SPINNING...' : 'SPIN'}</span>
+              </div>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Current Combination Display */}
+      {selectedIngredients.protein && selectedIngredients.veggie && selectedIngredients.carb && (
+        <Card className="bg-pastel-sky/20 border-pastel-sky/30 backdrop-blur-sm">
+          <CardContent className="p-4">
+            <h4 className="font-semibold text-gray-800 mb-3 text-center">Current Combination</h4>
+            <div className="flex justify-center items-center space-x-4">
+              <div className="text-center">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-2">
+                  <span className="text-xl">{selectedIngredients.protein.emoji}</span>
+                </div>
+                <div className="text-xs text-gray-600">{selectedIngredients.protein.name}</div>
+              </div>
+              <div className="text-coral-500 font-bold">+</div>
+              <div className="text-center">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-2">
+                  <span className="text-xl">{selectedIngredients.veggie.emoji}</span>
+                </div>
+                <div className="text-xs text-gray-600">{selectedIngredients.veggie.name}</div>
+              </div>
+              <div className="text-coral-500 font-bold">+</div>
+              <div className="text-center">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-2">
+                  <span className="text-xl">{selectedIngredients.carb.emoji}</span>
+                </div>
+                <div className="text-xs text-gray-600">{selectedIngredients.carb.name}</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

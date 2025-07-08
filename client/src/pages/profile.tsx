@@ -1,36 +1,33 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { apiRequest } from "@/lib/queryClient";
 import { type UserProfile } from "@shared/schema";
-import { User, Scale, Dumbbell, Leaf, Sprout, Save } from "lucide-react";
+import { User, Scale, Dumbbell, Leaf, Sprout, Save, LogIn, UserPlus, Mail } from "lucide-react";
 
 export default function Profile() {
   const { toast } = useToast();
   const [selectedStyle, setSelectedStyle] = useState<string>("balanced");
   const [dietaryRestrictions, setDietaryRestrictions] = useState<string[]>([]);
-  const [macroGoals, setMacroGoals] = useState({
-    protein: 30,
-    carbs: 40,
-    fats: 30,
-  });
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
 
   const { data: profile, isLoading } = useQuery<UserProfile>({
     queryKey: ["/api/profile"],
-    onSuccess: (data) => {
-      if (data) {
-        setSelectedStyle(data.nutritionStyle);
-        setDietaryRestrictions(data.dietaryRestrictions || []);
-        setMacroGoals(data.macroGoals || { protein: 30, carbs: 40, fats: 30 });
-      }
-    },
   });
+
+  // Update local state when profile data loads
+  useEffect(() => {
+    if (profile) {
+      setSelectedStyle(profile.nutritionStyle);
+      setDietaryRestrictions(profile.dietaryRestrictions || []);
+    }
+  }, [profile]);
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: Partial<UserProfile>) => {
@@ -105,18 +102,39 @@ export default function Profile() {
     }
   };
 
-  const handleMacroChange = (macro: string, value: number[]) => {
-    setMacroGoals(prev => ({
-      ...prev,
-      [macro]: value[0],
-    }));
-  };
-
   const handleSave = () => {
     updateProfileMutation.mutate({
       nutritionStyle: selectedStyle,
       dietaryRestrictions,
-      macroGoals,
+    });
+  };
+
+  const handleLogin = () => {
+    // Mock login - in real app this would integrate with auth service
+    setIsLoggedIn(true);
+    setUserEmail("user@example.com");
+    toast({
+      title: "Logged in successfully!",
+      description: "Welcome back to Meal Spinner.",
+    });
+  };
+
+  const handleSignUp = () => {
+    // Mock signup - in real app this would integrate with auth service
+    setIsLoggedIn(true);
+    setUserEmail("newuser@example.com");
+    toast({
+      title: "Account created!",
+      description: "Welcome to Meal Spinner.",
+    });
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setUserEmail(null);
+    toast({
+      title: "Logged out",
+      description: "See you again soon!",
     });
   };
 
@@ -136,14 +154,64 @@ export default function Profile() {
             <User className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-2xl font-bold text-gray-800 mb-2">
-            Your Nutrition Profile
+            Your Profile
           </CardTitle>
           <p className="text-gray-600">
-            Customize your meal preferences for better suggestions
+            Customize your meal preferences and account settings
           </p>
         </CardHeader>
         
         <CardContent className="space-y-8">
+          {/* Account Settings */}
+          <div>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Account Settings</h3>
+            {isLoggedIn ? (
+              <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                      <Mail className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-gray-800">Logged in as</div>
+                      <div className="text-sm text-gray-600">{userEmail}</div>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    onClick={handleLogout}
+                    className="text-red-600 border-red-200 hover:bg-red-50"
+                  >
+                    Log Out
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                <div className="text-center mb-4">
+                  <div className="text-gray-600 mb-4">Sign in to save your preferences and sync across devices</div>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    <Button
+                      onClick={handleSignUp}
+                      className="bg-coral-500 hover:bg-coral-600 text-white font-semibold px-6 py-2 rounded-xl transition-colors geometric-shadow"
+                    >
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      Sign Up
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={handleLogin}
+                      className="border-coral-200 text-coral-600 hover:bg-coral-50 font-semibold px-6 py-2 rounded-xl transition-colors"
+                    >
+                      <LogIn className="w-4 h-4 mr-2" />
+                      Log In
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Nutrition Style Selection */}
           <div>
             <h3 className="text-lg font-semibold text-gray-800 mb-4">Nutrition Style</h3>
@@ -198,63 +266,6 @@ export default function Profile() {
                   </Label>
                 </div>
               ))}
-            </div>
-          </div>
-
-          {/* Macro Goals */}
-          <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Daily Macro Goals</h3>
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <Label className="font-medium text-gray-700">Protein</Label>
-                <div className="flex items-center space-x-4">
-                  <Slider
-                    value={[macroGoals.protein]}
-                    onValueChange={(value) => handleMacroChange("protein", value)}
-                    max={60}
-                    min={15}
-                    step={5}
-                    className="w-24"
-                  />
-                  <span className="text-sm font-medium text-gray-600 w-12 text-right">
-                    {macroGoals.protein}%
-                  </span>
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <Label className="font-medium text-gray-700">Carbs</Label>
-                <div className="flex items-center space-x-4">
-                  <Slider
-                    value={[macroGoals.carbs]}
-                    onValueChange={(value) => handleMacroChange("carbs", value)}
-                    max={70}
-                    min={20}
-                    step={5}
-                    className="w-24"
-                  />
-                  <span className="text-sm font-medium text-gray-600 w-12 text-right">
-                    {macroGoals.carbs}%
-                  </span>
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <Label className="font-medium text-gray-700">Fats</Label>
-                <div className="flex items-center space-x-4">
-                  <Slider
-                    value={[macroGoals.fats]}
-                    onValueChange={(value) => handleMacroChange("fats", value)}
-                    max={50}
-                    min={15}
-                    step={5}
-                    className="w-24"
-                  />
-                  <span className="text-sm font-medium text-gray-600 w-12 text-right">
-                    {macroGoals.fats}%
-                  </span>
-                </div>
-              </div>
             </div>
           </div>
 

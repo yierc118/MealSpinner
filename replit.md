@@ -121,7 +121,14 @@ This is a full-stack meal recipe application built as a "meal spinner" - a tool 
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+- January 8, 2025: Updated navigation layout - removed bottom tab bar and Spinner tab, added profile icon button in header
+- January 8, 2025: Updated profile page - removed daily macro goals section, added Account Settings with mock login/signup functionality
+- January 8, 2025: Simplified navigation to single profile button in top-right corner for cleaner UI
+
 ## Changelog
 
 Changelog:
 - July 04, 2025. Initial setup
+- January 8, 2025. Navigation and profile page updates

@@ -8,14 +8,14 @@ export default function Navigation() {
 
   return (
     <nav className="bg-white/80 backdrop-blur-sm border-b border-coral-400/20 sticky top-0 z-50">
-      <div className="max-w-6xl mx-auto px-4 py-4">
+      <div className="px-4 py-3">
         <div className="flex items-center justify-between">
           <Link href="/">
-            <div className="flex items-center space-x-3 cursor-pointer">
-              <div className="w-10 h-10 rounded-xl geometric-shadow">
-                <MealSpinnerLogo size={40} />
+            <div className="flex items-center space-x-2 cursor-pointer">
+              <div className="w-8 h-8 rounded-xl geometric-shadow">
+                <MealSpinnerLogo size={32} />
               </div>
-              <h1 className="text-xl font-bold text-gray-800">Meal Spinner</h1>
+              <h1 className="text-lg font-bold text-gray-800">Meal Spinner</h1>
             </div>
           </Link>
           
@@ -24,13 +24,13 @@ export default function Navigation() {
             <Button
               variant={location === "/profile" ? "default" : "ghost"}
               size="icon"
-              className={`w-10 h-10 rounded-full transition-all ${
+              className={`w-9 h-9 rounded-full transition-all ${
                 location === "/profile"
                   ? "bg-coral-500 text-white hover:bg-coral-600 geometric-shadow" 
                   : "text-gray-600 hover:text-coral-500 hover:bg-coral-50"
               }`}
             >
-              <User className="w-5 h-5" />
+              <User className="w-4 h-4" />
             </Button>
           </Link>
         </div>

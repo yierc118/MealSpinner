@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { Utensils, User } from "lucide-react";
+import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import MealSpinnerLogo from "./meal-spinner-logo";
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -11,8 +12,8 @@ export default function Navigation() {
         <div className="flex items-center justify-between">
           <Link href="/">
             <div className="flex items-center space-x-3 cursor-pointer">
-              <div className="w-10 h-10 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl flex items-center justify-center geometric-shadow">
-                <Utensils className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl geometric-shadow">
+                <MealSpinnerLogo size={40} />
               </div>
               <h1 className="text-xl font-bold text-gray-800">Meal Spinner</h1>
             </div>

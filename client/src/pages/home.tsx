@@ -36,7 +36,7 @@ export default function Home() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
+    <div className="max-w-6xl mx-auto px-4 py-6 pb-20">
       {/* Hero Section */}
       <section className="relative mb-12 text-center py-8">
         <div className="relative">

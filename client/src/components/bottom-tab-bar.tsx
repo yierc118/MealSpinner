@@ -22,9 +22,9 @@ export default function BottomTabBar({ activeTab, onTabChange }: BottomTabBarPro
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm border-t border-coral-400/20 z-50">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="flex justify-around py-2">
+    <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm border-t border-coral-400/20 z-50 h-14">
+      <div className="max-w-6xl mx-auto px-4 h-full">
+        <div className="flex justify-around py-1 h-full">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -33,15 +33,15 @@ export default function BottomTabBar({ activeTab, onTabChange }: BottomTabBarPro
               <button
                 key={tab.key}
                 onClick={() => onTabChange(tab.key)}
-                className={`flex flex-col items-center py-2 px-4 rounded-xl transition-all ${
+                className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-all min-h-[44px] ${
                   isActive
                     ? 'bg-coral-50 text-coral-600'
                     : 'text-gray-500 hover:text-coral-500 hover:bg-coral-50/50'
                 }`}
               >
-                <div className="flex items-center justify-center w-8 h-8 mb-1">
+                <div className="flex items-center justify-center w-5 h-5 mb-0.5">
                   {/* Use emoji for mobile-friendly display */}
-                  <span className="text-lg">{tab.emoji}</span>
+                  <span className="text-sm">{tab.emoji}</span>
                 </div>
                 <span className={`text-xs font-medium ${
                   isActive ? 'text-coral-600' : 'text-gray-500'

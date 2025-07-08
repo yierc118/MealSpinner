@@ -23,7 +23,7 @@ function Router() {
       <Navigation />
       
       {/* Main content area with tab-based navigation */}
-      <div className="pb-16"> {/* Add padding to avoid content being hidden behind tab bar */}
+      <div className="pb-14"> {/* Add padding to avoid content being hidden behind tab bar */}
         <Switch>
           <Route path="/profile" component={Profile} />
           <Route path="/" component={() => (

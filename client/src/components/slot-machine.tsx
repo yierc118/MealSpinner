@@ -43,32 +43,53 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
   }, [ingredients]);
 
   const toggleLock = (wheel: string) => {
-    const newLockedWheels = new Set(lockedWheels);
-    if (newLockedWheels.has(wheel)) {
-      newLockedWheels.delete(wheel);
-    } else {
-      newLockedWheels.add(wheel);
-    }
-    setLockedWheels(newLockedWheels);
+    setLockedWheels(prevLocked => {
+      const newLockedWheels = new Set(prevLocked);
+      if (newLockedWheels.has(wheel)) {
+        newLockedWheels.delete(wheel);
+        console.log(`🔓 Unlocked ${wheel}. Current locked wheels:`, Array.from(newLockedWheels));
+      } else {
+        newLockedWheels.add(wheel);
+        console.log(`🔒 Locked ${wheel}. Current locked wheels:`, Array.from(newLockedWheels));
+      }
+      return newLockedWheels;
+    });
   };
 
   const spin = () => {
+    console.log('🎰 Starting spin. Current locked wheels:', Array.from(lockedWheels));
     setSpinning(true);
     const newSelection = { ...selectedIngredients };
 
     // Only spin unlocked wheels
     Object.keys(categories).forEach((category) => {
-      if (!lockedWheels.has(category)) {
+      const isLocked = lockedWheels.has(category);
+      console.log(`  ${category}: ${isLocked ? '🔒 LOCKED (keeping current)' : '🔄 SPINNING'}`);
+      
+      if (!isLocked) {
         const categoryIngredients = categories[category as keyof typeof categories];
-        const randomIndex = Math.floor(Math.random() * categoryIngredients.length);
-        newSelection[category as keyof typeof newSelection] = categoryIngredients[randomIndex];
+        if (categoryIngredients.length > 0) {
+          const randomIndex = Math.floor(Math.random() * categoryIngredients.length);
+          const newIngredient = categoryIngredients[randomIndex];
+          newSelection[category as keyof typeof newSelection] = newIngredient;
+          console.log(`    → Selected: ${newIngredient.name}`);
+        }
+      } else {
+        console.log(`    → Keeping: ${selectedIngredients[category as keyof typeof selectedIngredients]?.name || 'none'}`);
       }
+    });
+
+    console.log('🎯 Final selection:', {
+      protein: newSelection.protein?.name,
+      veggie: newSelection.veggie?.name,
+      carb: newSelection.carb?.name
     });
 
     onSelectionChange(newSelection);
 
     setTimeout(() => {
       setSpinning(false);
+      console.log('✅ Spin complete');
     }, 1000);
   };
 

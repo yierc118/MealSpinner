@@ -123,12 +123,11 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
-- January 8, 2025: Adjusted layout to mobile-first design with 420px max width container for better visual balance
-- January 8, 2025: Updated header and bottom tab bar to be narrower with improved spacing and rounded tab bar
-- January 8, 2025: Optimized content layouts to work well within the narrower container
 - January 8, 2025: Created custom Monument Valley-style logo icon combining spinning elements with food items in soft pastel colors
 - January 8, 2025: Added bottom tab bar with Spinner and Favorite tabs for main navigation  
 - January 8, 2025: Created Favorites page showing saved recipes with placeholder content
+- January 8, 2025: Updated app layout to support tab-based navigation between main views
+- January 8, 2025: Added proper bottom padding to prevent content from being hidden behind tab bar
 
 ## Changelog
 

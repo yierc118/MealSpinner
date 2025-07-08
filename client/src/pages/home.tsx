@@ -36,26 +36,26 @@ export default function Home() {
   }
 
   return (
-    <div className="px-4 py-6 pb-20">
+    <div className="max-w-6xl mx-auto px-4 py-6 pb-20">
       {/* Hero Section */}
-      <section className="relative mb-8 text-center py-6">
+      <section className="relative mb-12 text-center py-8">
         <div className="relative">
           {/* Floating geometric shapes */}
-          <div className="absolute top-2 left-4 w-4 h-4 bg-pastel-mint rounded transform rotate-45 floating-element opacity-60"></div>
-          <div className="absolute top-8 right-6 w-3 h-3 bg-pastel-sky rounded-full floating-element opacity-60"></div>
-          <div className="absolute bottom-4 left-8 w-4 h-4 bg-pastel-peach rounded transform rotate-12 floating-element opacity-60"></div>
+          <div className="absolute top-4 left-8 w-6 h-6 bg-pastel-mint rounded transform rotate-45 floating-element opacity-60"></div>
+          <div className="absolute top-16 right-12 w-4 h-4 bg-pastel-sky rounded-full floating-element opacity-60"></div>
+          <div className="absolute bottom-8 left-16 w-5 h-5 bg-pastel-peach rounded transform rotate-12 floating-element opacity-60"></div>
           
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-3 bg-gradient-to-r from-coral-500 to-coral-600 bg-clip-text text-transparent">
+          <h2 className="text-4xl sm:text-5xl font-bold text-gray-800 mb-4 bg-gradient-to-r from-coral-500 to-coral-600 bg-clip-text text-transparent">
             Discover Your Perfect Meal
           </h2>
-          <p className="text-gray-600 text-sm leading-relaxed px-2">
+          <p className="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
             Spin the wheels to create delicious and nutritious meal combinations tailored to your dietary preferences
           </p>
         </div>
       </section>
 
       {/* Slot Machine Section */}
-      <section className="mb-6">
+      <section className="mb-8">
         <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl geometric-shadow isometric-card">
           <CardContent className="p-6 sm:p-8">
             <div className="text-center mb-8">

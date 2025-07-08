@@ -32,7 +32,7 @@ export default function Favorites() {
 
   if (favoriteRecipes.length === 0) {
     return (
-      <div className="px-4 py-6 pb-20">
+      <div className="max-w-4xl mx-auto px-4 py-6 pb-20">
         <div className="text-center py-12">
           <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Heart className="w-8 h-8 text-gray-400" />
@@ -47,7 +47,7 @@ export default function Favorites() {
   }
 
   return (
-    <div className="px-4 py-6 pb-20">
+    <div className="max-w-4xl mx-auto px-4 py-6 pb-20">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800 mb-2">Your Favorite Recipes</h1>
         <p className="text-gray-600">
@@ -55,7 +55,7 @@ export default function Favorites() {
         </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {favoriteRecipes.map((recipe) => (
           <Card 
             key={recipe.id} 

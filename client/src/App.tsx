@@ -20,31 +20,28 @@ function Router() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-pink-50">
-      {/* Main app container with max width */}
-      <div className="max-w-[420px] mx-auto bg-white/5 min-h-screen">
-        <Navigation />
-        
-        {/* Main content area with tab-based navigation */}
-        <div className="pb-20"> {/* Add padding to avoid content being hidden behind tab bar */}
-          <Switch>
-            <Route path="/profile" component={Profile} />
-            <Route path="/" component={() => (
-              <>
-                {activeTab === 'spinner' && <Home />}
-                {activeTab === 'favorite' && <Favorites />}
-              </>
-            )} />
-            <Route component={NotFound} />
-          </Switch>
-        </div>
-        
-        {/* Only show bottom tab bar on home route */}
+      <Navigation />
+      
+      {/* Main content area with tab-based navigation */}
+      <div className="pb-16"> {/* Add padding to avoid content being hidden behind tab bar */}
         <Switch>
+          <Route path="/profile" component={Profile} />
           <Route path="/" component={() => (
-            <BottomTabBar activeTab={activeTab} onTabChange={handleTabChange} />
+            <>
+              {activeTab === 'spinner' && <Home />}
+              {activeTab === 'favorite' && <Favorites />}
+            </>
           )} />
+          <Route component={NotFound} />
         </Switch>
       </div>
+      
+      {/* Only show bottom tab bar on home route */}
+      <Switch>
+        <Route path="/" component={() => (
+          <BottomTabBar activeTab={activeTab} onTabChange={handleTabChange} />
+        )} />
+      </Switch>
     </div>
   );
 }

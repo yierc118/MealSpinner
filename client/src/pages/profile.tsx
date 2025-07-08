@@ -147,7 +147,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="px-4 py-6 pb-20">
+    <div className="max-w-4xl mx-auto px-4 py-6 pb-20">
       <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl geometric-shadow isometric-card">
         <CardHeader className="text-center">
           <div className="w-16 h-16 bg-gradient-to-br from-coral-500 to-coral-600 rounded-full flex items-center justify-center mx-auto mb-4 geometric-shadow">

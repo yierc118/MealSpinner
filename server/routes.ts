@@ -36,21 +36,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get recipe by ID
-  app.get("/api/recipes/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const recipe = await storage.getRecipeById(id);
-      if (!recipe) {
-        return res.status(404).json({ error: "Recipe not found" });
-      }
-      res.json(recipe);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch recipe" });
-    }
-  });
-
-  // Get recipes by ingredient combination
+  // Get recipes by ingredient combination (must come before /:id route)
   app.get("/api/recipes/search", async (req, res) => {
     try {
       const { protein, veggie, carb } = req.query;
@@ -66,6 +52,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(recipes);
     } catch (error) {
       res.status(500).json({ error: "Failed to search recipes" });
+    }
+  });
+
+  // Get recipe by ID
+  app.get("/api/recipes/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const recipe = await storage.getRecipeById(id);
+      if (!recipe) {
+        return res.status(404).json({ error: "Recipe not found" });
+      }
+      res.json(recipe);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch recipe" });
     }
   });
 

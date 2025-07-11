@@ -57,6 +57,11 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
   };
 
   const spin = () => {
+    if (spinning) {
+      console.log('⚠️ Spin already in progress, ignoring');
+      return;
+    }
+    
     console.log('🎰 Starting spin. Current locked wheels:', Array.from(lockedWheels));
     setSpinning(true);
     
@@ -65,17 +70,37 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
     const categoriesToSpin = Object.keys(categories).filter(category => !lockedWheels.has(category));
     
     console.log('Categories to spin:', categoriesToSpin);
+    console.log('Available ingredients per category:', {
+      protein: categories.protein.length,
+      veggie: categories.veggie.length,
+      carb: categories.carb.length
+    });
 
-    // Only spin unlocked wheels
+    // Only spin unlocked wheels - ensure we get different ingredients
     categoriesToSpin.forEach((category) => {
       console.log(`  ${category}: 🔄 SPINNING`);
       
       const categoryIngredients = categories[category as keyof typeof categories];
+      const currentIngredient = selectedIngredients[category as keyof typeof selectedIngredients];
+      
       if (categoryIngredients.length > 0) {
-        const randomIndex = Math.floor(Math.random() * categoryIngredients.length);
-        const newIngredient = categoryIngredients[randomIndex];
+        let newIngredient;
+        let attempts = 0;
+        const maxAttempts = 10;
+        
+        // Try to get a different ingredient (avoid getting same one if possible)
+        do {
+          const randomIndex = Math.floor(Math.random() * categoryIngredients.length);
+          newIngredient = categoryIngredients[randomIndex];
+          attempts++;
+        } while (
+          categoryIngredients.length > 1 && 
+          newIngredient.id === currentIngredient?.id && 
+          attempts < maxAttempts
+        );
+        
         newSelection[category as keyof typeof newSelection] = newIngredient;
-        console.log(`    → Selected: ${newIngredient.name}`);
+        console.log(`    → Selected: ${newIngredient.name} (was: ${currentIngredient?.name || 'none'})`);
       }
     });
 
@@ -163,11 +188,23 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
             <div className="w-full min-h-[120px] flex items-center justify-center">
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={ingredient?.id || 'empty'}
-                  initial={{ y: spinning && !isLocked ? -50 : 0, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: spinning && !isLocked ? 50 : 0, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
+                  key={`${ingredient?.id || 'empty'}-${spinning ? 'spinning' : 'static'}`}
+                  initial={{ 
+                    y: spinning && !isLocked ? -50 : 0, 
+                    opacity: spinning && !isLocked ? 0.3 : 0,
+                    scale: spinning && !isLocked ? 0.9 : 1
+                  }}
+                  animate={{ 
+                    y: 0, 
+                    opacity: 1,
+                    scale: 1
+                  }}
+                  exit={{ 
+                    y: spinning && !isLocked ? 50 : 0, 
+                    opacity: spinning && !isLocked ? 0.3 : 0,
+                    scale: spinning && !isLocked ? 0.9 : 1
+                  }}
+                  transition={{ duration: spinning && !isLocked ? 0.5 : 0.3 }}
                   className="slot-item w-full"
                 >
                   {ingredient ? (

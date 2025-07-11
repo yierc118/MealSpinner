@@ -59,23 +59,30 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
   const spin = () => {
     console.log('🎰 Starting spin. Current locked wheels:', Array.from(lockedWheels));
     setSpinning(true);
+    
+    // Create a new selection object with current values
     const newSelection = { ...selectedIngredients };
+    const categoriesToSpin = Object.keys(categories).filter(category => !lockedWheels.has(category));
+    
+    console.log('Categories to spin:', categoriesToSpin);
 
     // Only spin unlocked wheels
-    Object.keys(categories).forEach((category) => {
-      const isLocked = lockedWheels.has(category);
-      console.log(`  ${category}: ${isLocked ? '🔒 LOCKED (keeping current)' : '🔄 SPINNING'}`);
+    categoriesToSpin.forEach((category) => {
+      console.log(`  ${category}: 🔄 SPINNING`);
       
-      if (!isLocked) {
-        const categoryIngredients = categories[category as keyof typeof categories];
-        if (categoryIngredients.length > 0) {
-          const randomIndex = Math.floor(Math.random() * categoryIngredients.length);
-          const newIngredient = categoryIngredients[randomIndex];
-          newSelection[category as keyof typeof newSelection] = newIngredient;
-          console.log(`    → Selected: ${newIngredient.name}`);
-        }
-      } else {
-        console.log(`    → Keeping: ${selectedIngredients[category as keyof typeof selectedIngredients]?.name || 'none'}`);
+      const categoryIngredients = categories[category as keyof typeof categories];
+      if (categoryIngredients.length > 0) {
+        const randomIndex = Math.floor(Math.random() * categoryIngredients.length);
+        const newIngredient = categoryIngredients[randomIndex];
+        newSelection[category as keyof typeof newSelection] = newIngredient;
+        console.log(`    → Selected: ${newIngredient.name}`);
+      }
+    });
+
+    // Show locked categories in log
+    Object.keys(categories).forEach((category) => {
+      if (lockedWheels.has(category)) {
+        console.log(`  ${category}: 🔒 LOCKED (keeping: ${selectedIngredients[category as keyof typeof selectedIngredients]?.name || 'none'})`);
       }
     });
 
@@ -85,8 +92,10 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
       carb: newSelection.carb?.name
     });
 
+    // Apply the new selection immediately to trigger UI updates
     onSelectionChange(newSelection);
 
+    // Stop spinning animation after delay
     setTimeout(() => {
       setSpinning(false);
       console.log('✅ Spin complete');
@@ -125,9 +134,9 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
     }[category];
 
     return (
-      <div key={category} className="slot-wheel relative">
-        <div className={`bg-white rounded-xl p-4 text-center relative overflow-hidden ${categoryColor}`}>
-          <div className="absolute top-2 right-2">
+      <div key={category} className="slot-wheel relative h-full">
+        <div className={`bg-white rounded-xl p-4 text-center relative overflow-hidden h-full flex flex-col ${categoryColor}`}>
+          <div className="absolute top-2 right-2 z-10">
             <Button
               variant="ghost"
               size="sm"
@@ -150,42 +159,45 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
             {category === 'veggie' ? 'Vegetables' : category}
           </h4>
           
-          <div className="slot-items">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={ingredient?.id || 'empty'}
-                initial={{ y: spinning && !isLocked ? -50 : 0, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: spinning && !isLocked ? 50 : 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                className="slot-item"
-              >
-                {ingredient ? (
-                  <div className={`p-3 rounded-lg border ${categoryColor}`}>
-                    <div className="text-3xl mb-2">{ingredient.emoji}</div>
-                    <div className="text-sm font-medium text-gray-700 mb-2">
-                      {ingredient.name}
+          <div className="slot-items flex-1 flex items-center justify-center">
+            <div className="w-full min-h-[120px] flex items-center justify-center">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={ingredient?.id || 'empty'}
+                  initial={{ y: spinning && !isLocked ? -50 : 0, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: spinning && !isLocked ? 50 : 0, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="slot-item w-full"
+                >
+                  {ingredient ? (
+                    <div className={`p-3 rounded-lg border ${categoryColor} w-full`}>
+                      <div className="text-3xl mb-2">{ingredient.emoji}</div>
+                      <div className="text-sm font-medium text-gray-700 mb-2 min-h-[20px]">
+                        {ingredient.name}
+                      </div>
+                      <div className="flex justify-center space-x-1 min-h-[8px]">
+                        {ingredient.nutrients?.slice(0, 3).map((nutrient, index) => (
+                          <div
+                            key={index}
+                            className={`w-2 h-2 rounded-full ${getNutrientColor(nutrient)}`}
+                            title={nutrient}
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex justify-center space-x-1">
-                      {ingredient.nutrients?.slice(0, 3).map((nutrient, index) => (
-                        <div
-                          key={index}
-                          className={`w-2 h-2 rounded-full ${getNutrientColor(nutrient)}`}
-                          title={nutrient}
-                        />
-                      ))}
+                  ) : (
+                    <div className="p-3 rounded-lg border border-gray-200 bg-gray-50 w-full">
+                      <div className="text-3xl mb-2">❓</div>
+                      <div className="text-sm font-medium text-gray-500 min-h-[20px]">
+                        No ingredient
+                      </div>
+                      <div className="min-h-[8px]"></div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="p-3 rounded-lg border border-gray-200 bg-gray-50">
-                    <div className="text-3xl mb-2">❓</div>
-                    <div className="text-sm font-medium text-gray-500">
-                      No ingredient
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </div>
@@ -197,7 +209,7 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
       {/* Slot Machine Frame */}
       <div className="monument-gradient rounded-2xl p-6 sm:p-8 geometric-shadow">
         <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border-2 border-white/20">
-          <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-3 gap-4 mb-6 min-h-[200px] items-stretch">
             {renderWheel('protein', selectedIngredients.protein)}
             {renderWheel('veggie', selectedIngredients.veggie)}
             {renderWheel('carb', selectedIngredients.carb)}

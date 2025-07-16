@@ -160,7 +160,7 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
 
     return (
       <div key={category} className="slot-wheel relative h-full">
-        <div className={`bg-white rounded-xl p-4 text-center relative overflow-hidden h-full flex flex-col ${categoryColor}`}>
+        <div className={`bg-white rounded-xl p-4 text-center relative overflow-hidden h-full flex flex-col border-4 border-red-800 shadow-lg ${categoryColor}`}>
           <div className="absolute top-2 right-2 z-10">
             <Button
               variant="ghost"
@@ -243,9 +243,57 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
 
   return (
     <div className="space-y-6">
-      {/* Slot Machine Frame */}
-      <div className="monument-gradient rounded-2xl p-6 sm:p-8 geometric-shadow">
-        <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border-2 border-white/20">
+      {/* Slot Machine Frame with Red Border and Yellow Lights */}
+      <div className="relative bg-gradient-to-br from-red-500 to-red-600 rounded-3xl p-4 shadow-2xl">
+        {/* Yellow Lights Around Border */}
+        <div className="absolute inset-0 rounded-3xl pointer-events-none">
+          {/* Top lights */}
+          <div className="absolute top-3 left-1/2 transform -translate-x-1/2 flex space-x-6">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={`top-${i}`}
+                className="w-3 h-3 bg-yellow-400 rounded-full shadow-lg animate-pulse"
+                style={{ animationDelay: `${i * 0.2}s` }}
+              />
+            ))}
+          </div>
+          
+          {/* Bottom lights */}
+          <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 flex space-x-6">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={`bottom-${i}`}
+                className="w-3 h-3 bg-yellow-400 rounded-full shadow-lg animate-pulse"
+                style={{ animationDelay: `${i * 0.2}s` }}
+              />
+            ))}
+          </div>
+          
+          {/* Left lights */}
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 flex flex-col space-y-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={`left-${i}`}
+                className="w-3 h-3 bg-yellow-400 rounded-full shadow-lg animate-pulse"
+                style={{ animationDelay: `${i * 0.15}s` }}
+              />
+            ))}
+          </div>
+          
+          {/* Right lights */}
+          <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex flex-col space-y-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={`right-${i}`}
+                className="w-3 h-3 bg-yellow-400 rounded-full shadow-lg animate-pulse"
+                style={{ animationDelay: `${i * 0.15}s` }}
+              />
+            ))}
+          </div>
+        </div>
+        
+        {/* Inner Content */}
+        <div className="relative bg-white/10 backdrop-blur-sm rounded-xl p-4 border-2 border-white/20 mx-4 my-4">
           <div className="grid grid-cols-3 gap-4 mb-6 min-h-[200px] items-stretch">
             {renderWheel('protein', selectedIngredients.protein)}
             {renderWheel('veggie', selectedIngredients.veggie)}

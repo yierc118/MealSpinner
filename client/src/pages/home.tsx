@@ -4,6 +4,7 @@ import SlotMachine from "@/components/slot-machine";
 import RecipeCard from "@/components/recipe-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { type Ingredient, type Recipe } from "@shared/schema";
+import { useIngredientStore } from "@/lib/ingredient-store";
 
 export default function Home() {
   const [selectedIngredients, setSelectedIngredients] = useState<{
@@ -16,9 +17,8 @@ export default function Home() {
     carb: null,
   });
 
-  const { data: ingredients, isLoading: ingredientsLoading } = useQuery<Ingredient[]>({
-    queryKey: ["/api/ingredients"],
-  });
+  // Use ingredient store instead of API
+  const { ingredients } = useIngredientStore();
 
   const { data: recipes, isLoading: recipesLoading } = useQuery<Recipe[]>({
     queryKey: ["/api/recipes/search", selectedIngredients.protein?.name, selectedIngredients.veggie?.name, selectedIngredients.carb?.name],
@@ -26,14 +26,6 @@ export default function Home() {
   });
 
   const currentRecipe = recipes && recipes.length > 0 ? recipes[0] : null;
-
-  if (ingredientsLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-coral-500"></div>
-      </div>
-    );
-  }
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 pb-20">
@@ -64,7 +56,7 @@ export default function Home() {
             </div>
             
             <SlotMachine
-              ingredients={ingredients || []}
+              ingredients={ingredients}
               onSelectionChange={setSelectedIngredients}
               selectedIngredients={selectedIngredients}
             />

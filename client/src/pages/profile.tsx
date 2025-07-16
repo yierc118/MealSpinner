@@ -9,6 +9,7 @@ import { queryClient } from "@/lib/queryClient";
 import { apiRequest } from "@/lib/queryClient";
 import { type UserProfile } from "@shared/schema";
 import { User, Scale, Dumbbell, Leaf, Sprout, Save, LogIn, UserPlus, Mail } from "lucide-react";
+import IngredientManager from "@/components/ingredient-manager";
 
 export default function Profile() {
   const { toast } = useToast();
@@ -268,6 +269,9 @@ export default function Profile() {
               ))}
             </div>
           </div>
+
+          {/* Ingredient Manager */}
+          <IngredientManager />
 
           {/* Save Button */}
           <div className="flex justify-center pt-6">

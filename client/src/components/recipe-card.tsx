@@ -75,12 +75,20 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
           <Skeleton className="absolute inset-0 w-full h-48 sm:h-64" />
         )}
         <img
-          src={recipe.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400"}
+          src={recipe.imageUrl || "/default-recipe.svg"}
           alt={recipe.title}
           className={`w-full h-48 sm:h-64 object-cover transition-opacity duration-300 ${
             imageLoaded ? 'opacity-100' : 'opacity-0'
           }`}
           onLoad={() => setImageLoaded(true)}
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            // If the recipe image fails, use the default SVG
+            if (target.src !== "/default-recipe.svg") {
+              target.src = "/default-recipe.svg";
+            }
+            setImageLoaded(true);
+          }}
         />
       </div>
 

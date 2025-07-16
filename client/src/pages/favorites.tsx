@@ -39,9 +39,15 @@ export default function Favorites() {
                   {/* Recipe Image */}
                   <div className="relative overflow-hidden">
                     <img
-                      src={recipe.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400"}
+                      src={recipe.imageUrl || "/default-recipe.svg"}
                       alt={recipe.title}
                       className="w-full h-40 object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        if (target.src !== "/default-recipe.svg") {
+                          target.src = "/default-recipe.svg";
+                        }
+                      }}
                     />
                     <Button
                       onClick={() => handleRemoveRecipe(recipe.id)}

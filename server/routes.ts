@@ -155,17 +155,9 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
         } else {
           console.log(`Gemini image generation failed: ${geminiImageResult.error}`);
           
-          // Final fallback to Unsplash with ingredients
-          const searchTerms = [protein, veggie, carb].join('-').toLowerCase().replace(/\s+/g, '-');
-          finalImageUrl = `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400&q=80&s=${searchTerms}`;
-          
-          try {
-            const dishName = recipeData.title.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
-            const betterImageUrl = `https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400&q=80&s=${dishName}`;
-            finalImageUrl = betterImageUrl;
-          } catch (imageError) {
-            console.log("Using final fallback image for recipe");
-          }
+          // Final fallback to default recipe image
+          console.log("Using default recipe image fallback");
+          finalImageUrl = "/default-recipe.svg";
         }
       }
       
@@ -202,7 +194,7 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
         id: 1,
         title: `${protein} with ${veggie} and ${carb}`,
         description: `A simple and nutritious meal combining ${protein}, ${veggie}, and ${carb}.`,
-        imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
+        imageUrl: "/default-recipe.svg",
         cookingTime: 25,
         servings: 4,
         calories: 350,

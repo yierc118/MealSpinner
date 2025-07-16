@@ -1,117 +1,101 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Heart, Clock, Users } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Clock, Users, Flame, Trash2 } from "lucide-react";
+import { type Recipe } from "@shared/schema";
 
 export default function Favorites() {
-  // Mock favorite recipes data - in real app this would come from user's saved recipes
-  const favoriteRecipes = [
-    {
-      id: 1,
-      name: "Mediterranean Bowl",
-      image: "/placeholder-recipe.jpg",
-      cookingTime: 25,
-      servings: 2,
-      description: "Fresh and healthy Mediterranean-inspired bowl with quinoa, vegetables, and feta."
-    },
-    {
-      id: 2,
-      name: "Teriyaki Chicken",
-      image: "/placeholder-recipe.jpg", 
-      cookingTime: 30,
-      servings: 4,
-      description: "Tender chicken glazed with homemade teriyaki sauce served with steamed rice."
-    },
-    {
-      id: 3,
-      name: "Veggie Stir Fry",
-      image: "/placeholder-recipe.jpg",
-      cookingTime: 15,
-      servings: 3,
-      description: "Quick and colorful vegetable stir fry with ginger and soy sauce."
-    }
-  ];
+  const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([]);
 
-  if (favoriteRecipes.length === 0) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-6 pb-20">
-        <div className="text-center py-12">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Heart className="w-8 h-8 text-gray-400" />
-          </div>
-          <h2 className="text-xl font-semibold text-gray-700 mb-2">No Favorites Yet</h2>
-          <p className="text-gray-500">
-            Save recipes you love to see them here!
-          </p>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const recipes = JSON.parse(localStorage.getItem('favoriteRecipes') || '[]');
+    setSavedRecipes(recipes);
+  }, []);
+
+  const handleRemoveRecipe = (recipeId: number) => {
+    const updatedRecipes = savedRecipes.filter(recipe => recipe.id !== recipeId);
+    setSavedRecipes(updatedRecipes);
+    localStorage.setItem('favoriteRecipes', JSON.stringify(updatedRecipes));
+  };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 pb-20">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800 mb-2">Your Favorite Recipes</h1>
-        <p className="text-gray-600">
-          {favoriteRecipes.length} saved recipe{favoriteRecipes.length !== 1 ? 's' : ''}
-        </p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-pastel-coral via-pastel-mint to-pastel-lavender p-4 sm:p-6">
+      <div className="max-w-6xl mx-auto pt-6 pb-24">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl sm:text-5xl font-bold text-gray-800 mb-4">
+            Saved Recipes
+          </h1>
+          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+            Your collection of favorite meal inspirations ({savedRecipes.length} recipes)
+          </p>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {favoriteRecipes.map((recipe) => (
-          <Card 
-            key={recipe.id} 
-            className="bg-white/80 backdrop-blur-sm border-0 shadow-lg geometric-shadow hover:shadow-xl transition-all cursor-pointer"
-          >
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between">
-                <CardTitle className="text-lg font-semibold text-gray-800">
-                  {recipe.name}
-                </CardTitle>
-                <button className="text-coral-500 hover:text-coral-600 transition-colors">
-                  <Heart className="w-5 h-5 fill-current" />
-                </button>
-              </div>
-            </CardHeader>
-            
-            <CardContent>
-              {/* Recipe image placeholder */}
-              <div className="w-full h-32 bg-gradient-to-br from-coral-100 to-coral-200 rounded-xl mb-4 flex items-center justify-center">
-                <div className="text-coral-400 text-sm font-medium">Recipe Photo</div>
-              </div>
-              
-              <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                {recipe.description}
-              </p>
-              
-              <div className="flex items-center justify-between text-sm text-gray-500">
-                <div className="flex items-center space-x-1">
-                  <Clock className="w-4 h-4" />
-                  <span>{recipe.cookingTime} min</span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <Users className="w-4 h-4" />
-                  <span>{recipe.servings} servings</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-      
-      {/* Add more favorites suggestion */}
-      <div className="mt-8 text-center">
-        <Card className="bg-coral-50/50 border-coral-200 border-dashed">
-          <CardContent className="py-8">
-            <div className="w-12 h-12 bg-coral-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Heart className="w-6 h-6 text-coral-500" />
-            </div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-2">
-              Discover More Recipes
-            </h3>
-            <p className="text-gray-600 mb-4">
-              Use the spinner to find new recipes and save your favorites!
-            </p>
-          </CardContent>
-        </Card>
+        {savedRecipes.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {savedRecipes.map((recipe) => (
+              <Card key={recipe.id} className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl geometric-shadow">
+                <CardContent className="p-0">
+                  {/* Recipe Image */}
+                  <div className="relative overflow-hidden">
+                    <img
+                      src={recipe.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400"}
+                      alt={recipe.title}
+                      className="w-full h-40 object-cover"
+                    />
+                    <Button
+                      onClick={() => handleRemoveRecipe(recipe.id)}
+                      variant="destructive"
+                      size="sm"
+                      className="absolute top-2 right-2 w-8 h-8 p-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  
+                  {/* Recipe Info */}
+                  <div className="p-4">
+                    <h3 className="font-semibold text-gray-800 mb-2 line-clamp-2">{recipe.title}</h3>
+                    
+                    {recipe.description && (
+                      <p className="text-gray-600 text-sm mb-3 line-clamp-2">{recipe.description}</p>
+                    )}
+                    
+                    {/* Recipe Stats */}
+                    <div className="flex items-center space-x-4 text-xs text-gray-500 mb-3">
+                      <div className="flex items-center space-x-1">
+                        <Clock className="w-3 h-3" />
+                        <span>{recipe.cookingTime}m</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Users className="w-3 h-3" />
+                        <span>{recipe.servings}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Flame className="w-3 h-3" />
+                        <span>{recipe.calories} cal</span>
+                      </div>
+                    </div>
+
+                    {/* Source Badge */}
+                    {/* @ts-ignore - source field may not be in all Recipe types yet */}
+                    {recipe.source && recipe.source !== "AI Generated" && (
+                      <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
+                        {/* @ts-ignore */}{recipe.source}
+                      </Badge>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center mt-12">
+            <div className="text-6xl mb-4">🍽️</div>
+            <h3 className="text-xl font-semibold text-gray-800 mb-2">No saved recipes yet</h3>
+            <p className="text-gray-500">Save recipes from the spinner to see them here!</p>
+          </div>
+        )}
       </div>
     </div>
   );

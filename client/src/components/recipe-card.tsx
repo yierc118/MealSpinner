@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb, ChevronDown, ChevronUp } from "lucide-react";
+import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb, ChevronDown, ChevronUp, BookmarkPlus, BookmarkCheck } from "lucide-react";
 import { type Recipe } from "@shared/schema";
 
 interface RecipeCardProps {
@@ -16,8 +16,36 @@ interface RecipeCardProps {
 
 export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardProps) {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [ingredientsExpanded, setIngredientsExpanded] = useState(true);
-  const [instructionsExpanded, setInstructionsExpanded] = useState(true);
+  const [ingredientsExpanded, setIngredientsExpanded] = useState(false);
+  const [instructionsExpanded, setInstructionsExpanded] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+
+  // Check if recipe is saved when component loads
+  useEffect(() => {
+    if (recipe?.id) {
+      const savedRecipes = JSON.parse(localStorage.getItem('favoriteRecipes') || '[]');
+      setIsSaved(savedRecipes.some((saved: any) => saved.id === recipe.id));
+    }
+  }, [recipe?.id]);
+
+  const handleSaveRecipe = () => {
+    if (!recipe) return;
+    
+    const savedRecipes = JSON.parse(localStorage.getItem('favoriteRecipes') || '[]');
+    
+    if (isSaved) {
+      // Remove from favorites
+      const updatedRecipes = savedRecipes.filter((saved: any) => saved.id !== recipe.id);
+      localStorage.setItem('favoriteRecipes', JSON.stringify(updatedRecipes));
+      setIsSaved(false);
+    } else {
+      // Add to favorites
+      const recipeToSave = { ...recipe, savedAt: new Date().toISOString() };
+      savedRecipes.push(recipeToSave);
+      localStorage.setItem('favoriteRecipes', JSON.stringify(savedRecipes));
+      setIsSaved(true);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -182,19 +210,30 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
       {/* Action Buttons */}
       <div className="flex space-x-3">
         <Button
-          className="flex-1 bg-coral-500 hover:bg-coral-600 text-white font-semibold py-3 px-6 rounded-xl transition-colors geometric-shadow"
+          onClick={handleSaveRecipe}
+          className={`flex-1 font-semibold py-3 px-6 rounded-xl transition-colors geometric-shadow ${
+            isSaved 
+              ? "bg-coral-600 hover:bg-coral-700 text-white" 
+              : "bg-coral-500 hover:bg-coral-600 text-white"
+          }`}
         >
-          <Heart className="w-4 h-4 mr-2" />
-          Save Recipe
+          {isSaved ? (
+            <BookmarkCheck className="w-4 h-4 mr-2" />
+          ) : (
+            <BookmarkPlus className="w-4 h-4 mr-2" />
+          )}
+          {isSaved ? "Saved!" : "Save Recipe"}
         </Button>
-        <Button
-          variant="outline"
-          className="flex-1 bg-white hover:bg-gray-50 border-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-xl transition-colors"
-          onClick={onShuffle}
-        >
-          <RotateCcw className="w-4 h-4 mr-2" />
-          Shuffle Recipe
-        </Button>
+        {onShuffle && (
+          <Button
+            variant="outline"
+            className="flex-1 bg-white hover:bg-gray-50 border-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-xl transition-colors"
+            onClick={onShuffle}
+          >
+            <RotateCcw className="w-4 h-4 mr-2" />
+            Shuffle Recipe
+          </Button>
+        )}
       </div>
     </motion.div>
   );

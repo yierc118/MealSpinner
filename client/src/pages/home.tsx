@@ -211,7 +211,8 @@ export default function Home() {
                     recipe={currentRecipe}
                     isLoading={false}
                     onShuffle={() => {
-                      // TODO: Implement recipe shuffling
+                      setCurrentRecipe(null);
+                      refetchRecipes();
                     }}
                   />
                 )

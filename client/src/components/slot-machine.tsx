@@ -5,6 +5,141 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dice1, Lock, Unlock } from "lucide-react";
 import { type Ingredient } from "@shared/schema";
 
+// SlotReel component for animated spinning effect
+const SlotReel = ({ ingredients, finalIngredient, category }: { 
+  ingredients: Ingredient[], 
+  finalIngredient: Ingredient | null,
+  category: string 
+}) => {
+  const [animationPhase, setAnimationPhase] = useState<'spinning' | 'stopping' | 'stopped'>('spinning');
+  
+  // Create a longer list of ingredients for the reel effect (repeat ingredients)
+  const reelIngredients = [...ingredients, ...ingredients, ...ingredients];
+  
+  // Stagger the stopping animation based on category
+  const stopDelay = category === 'protein' ? 500 : category === 'veggie' ? 800 : 1100;
+  
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setAnimationPhase('stopping');
+    }, stopDelay);
+    
+    return () => clearTimeout(timer);
+  }, [stopDelay]);
+  
+  useEffect(() => {
+    if (animationPhase === 'stopping') {
+      const timer = setTimeout(() => {
+        setAnimationPhase('stopped');
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [animationPhase]);
+  
+  const categoryColor = {
+    protein: 'bg-red-50 border-red-100',
+    veggie: 'bg-green-50 border-green-100',
+    carb: 'bg-yellow-50 border-yellow-100',
+  }[category];
+  
+  const getNutrientColor = (nutrient: string) => {
+    const colorMap: { [key: string]: string } = {
+      'iron': 'bg-red-400',
+      'b12': 'bg-orange-400',
+      'protein': 'bg-red-400',
+      'niacin': 'bg-yellow-400',
+      'omega3': 'bg-blue-400',
+      'choline': 'bg-purple-400',
+      'fiber': 'bg-gray-400',
+      'vitaminC': 'bg-green-400',
+      'folate': 'bg-yellow-400',
+      'vitaminK': 'bg-green-400',
+      'betaCarotene': 'bg-orange-400',
+      'lycopene': 'bg-red-400',
+      'hydration': 'bg-blue-400',
+      'potassium': 'bg-gray-400',
+      'energy': 'bg-amber-400',
+      'manganese': 'bg-brown-400',
+      'antioxidants': 'bg-purple-400',
+    };
+    return colorMap[nutrient] || 'bg-gray-400';
+  };
+  
+  if (animationPhase === 'stopped') {
+    return (
+      <motion.div
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="slot-item w-full"
+      >
+        {finalIngredient ? (
+          <div className={`p-3 rounded-lg border ${categoryColor} w-full`}>
+            <div className="text-3xl mb-2">{finalIngredient.emoji}</div>
+            <div className="text-sm font-medium text-gray-700 mb-2 min-h-[20px]">
+              {finalIngredient.name}
+            </div>
+            <div className="flex justify-center space-x-1 min-h-[8px]">
+              {finalIngredient.nutrients?.slice(0, 3).map((nutrient, index) => (
+                <div
+                  key={index}
+                  className={`w-2 h-2 rounded-full ${getNutrientColor(nutrient)}`}
+                  title={nutrient}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="p-3 rounded-lg border border-gray-200 bg-gray-50 w-full">
+            <div className="text-3xl mb-2">❓</div>
+            <div className="text-sm font-medium text-gray-500 min-h-[20px]">
+              No ingredient
+            </div>
+            <div className="min-h-[8px]"></div>
+          </div>
+        )}
+      </motion.div>
+    );
+  }
+  
+  return (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <motion.div
+        className="flex flex-col space-y-2"
+        animate={{
+          y: animationPhase === 'spinning' ? [-120, -240, -360] : [0, -60, -120]
+        }}
+        transition={{
+          duration: animationPhase === 'spinning' ? 0.5 : 0.3,
+          ease: animationPhase === 'spinning' ? "linear" : "easeOut",
+          repeat: animationPhase === 'spinning' ? Infinity : 0,
+        }}
+      >
+        {reelIngredients.map((ingredient, index) => (
+          <div
+            key={`${ingredient.id}-${index}`}
+            className={`p-3 rounded-lg border ${categoryColor} w-full opacity-80`}
+          >
+            <div className="text-3xl mb-2">{ingredient.emoji}</div>
+            <div className="text-sm font-medium text-gray-700 mb-2 min-h-[20px]">
+              {ingredient.name}
+            </div>
+            <div className="flex justify-center space-x-1 min-h-[8px]">
+              {ingredient.nutrients?.slice(0, 3).map((nutrient, index) => (
+                <div
+                  key={index}
+                  className={`w-2 h-2 rounded-full ${getNutrientColor(nutrient)}`}
+                  title={nutrient}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  );
+};
+
 interface SlotMachineProps {
   ingredients: Ingredient[];
   onSelectionChange: (selection: {
@@ -184,29 +319,24 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
             {category === 'veggie' ? 'Vegetables' : category}
           </h4>
           
-          <div className="slot-items flex-1 flex items-center justify-center">
-            <div className="w-full min-h-[120px] flex items-center justify-center">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`${ingredient?.id || 'empty'}-${spinning ? 'spinning' : 'static'}`}
-                  initial={{ 
-                    y: spinning && !isLocked ? -50 : 0, 
-                    opacity: spinning && !isLocked ? 0.3 : 0,
-                    scale: spinning && !isLocked ? 0.9 : 1
-                  }}
-                  animate={{ 
-                    y: 0, 
-                    opacity: 1,
-                    scale: 1
-                  }}
-                  exit={{ 
-                    y: spinning && !isLocked ? 50 : 0, 
-                    opacity: spinning && !isLocked ? 0.3 : 0,
-                    scale: spinning && !isLocked ? 0.9 : 1
-                  }}
-                  transition={{ duration: spinning && !isLocked ? 0.5 : 0.3 }}
-                  className="slot-item w-full"
-                >
+          <div className="slot-items flex-1 flex items-center justify-center relative overflow-hidden">
+            <div className="w-full min-h-[120px] flex items-center justify-center relative">
+              {spinning && !isLocked ? (
+                <SlotReel 
+                  ingredients={categories[category as keyof typeof categories]} 
+                  finalIngredient={ingredient}
+                  category={category}
+                />
+              ) : (
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`${ingredient?.id || 'empty'}-static`}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="slot-item w-full"
+                  >
                   {ingredient ? (
                     <div className={`p-3 rounded-lg border ${categoryColor} w-full`}>
                       <div className="text-3xl mb-2">{ingredient.emoji}</div>
@@ -234,6 +364,7 @@ export default function SlotMachine({ ingredients, onSelectionChange, selectedIn
                   )}
                 </motion.div>
               </AnimatePresence>
+              )}
             </div>
           </div>
         </div>

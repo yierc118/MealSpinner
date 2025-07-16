@@ -24,6 +24,17 @@ export const NUTRIENT_COLORS = {
   energy: "bg-amber-400",
   manganese: "bg-brown-400",
   antioxidants: "bg-purple-400",
+  // New nutrient colors
+  "lean protein": "bg-red-300",
+  phosphorus: "bg-slate-400",
+  "plant protein": "bg-green-500",
+  calcium: "bg-white",
+  zinc: "bg-gray-500",
+  selenium: "bg-yellow-500",
+  "vitamin C": "bg-green-400",
+  "vitamin D": "bg-yellow-600",
+  "vitamin K": "bg-green-400",
+  "low calorie": "bg-blue-200",
 } as const;
 
 export const getNutrientColor = (nutrient: string): string => {

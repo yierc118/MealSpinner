@@ -68,6 +68,11 @@ export class MemStorage implements IStorage {
       { name: "Tofu", category: "protein", emoji: "🥛", nutrients: ["protein", "iron"], calories: 76, protein: 8, carbs: 2, fats: 5 },
       { name: "Beef", category: "protein", emoji: "🥩", nutrients: ["iron", "b12"], calories: 250, protein: 26, carbs: 0, fats: 15 },
       { name: "Eggs", category: "protein", emoji: "🥚", nutrients: ["protein", "choline"], calories: 78, protein: 6, carbs: 1, fats: 5 },
+      { name: "White Fish", category: "protein", emoji: "🐟", nutrients: ["lean protein", "b12", "phosphorus"], calories: 96, protein: 20, carbs: 0, fats: 1.5 },
+      { name: "Tempeh", category: "protein", emoji: "🌱", nutrients: ["plant protein", "iron", "calcium"], calories: 192, protein: 19, carbs: 9, fats: 11 },
+      { name: "Lamb", category: "protein", emoji: "🐑", nutrients: ["protein", "iron", "zinc"], calories: 294, protein: 25, carbs: 0, fats: 21 },
+      { name: "Prawn", category: "protein", emoji: "🦐", nutrients: ["protein", "selenium", "b12"], calories: 99, protein: 24, carbs: 0.2, fats: 0.3 },
+      { name: "Scallop", category: "protein", emoji: "🐚", nutrients: ["protein", "b12", "zinc"], calories: 88, protein: 17, carbs: 3.2, fats: 0.8 },
       
       // Vegetables
       { name: "Broccoli", category: "veggie", emoji: "🥦", nutrients: ["vitaminC", "folate"], calories: 34, protein: 3, carbs: 7, fats: 0 },
@@ -75,6 +80,10 @@ export class MemStorage implements IStorage {
       { name: "Bell Peppers", category: "veggie", emoji: "🫑", nutrients: ["vitaminC", "antioxidants"], calories: 31, protein: 1, carbs: 7, fats: 0 },
       { name: "Carrots", category: "veggie", emoji: "🥕", nutrients: ["betaCarotene", "fiber"], calories: 41, protein: 1, carbs: 10, fats: 0 },
       { name: "Zucchini", category: "veggie", emoji: "🥒", nutrients: ["potassium", "vitaminC"], calories: 20, protein: 2, carbs: 4, fats: 0 },
+      { name: "String Beans", category: "veggie", emoji: "🌿", nutrients: ["fiber", "vitamin C", "folate"], calories: 31, protein: 1.8, carbs: 7, fats: 0.2 },
+      { name: "Cauliflower", category: "veggie", emoji: "🥦", nutrients: ["vitamin C", "fiber", "choline"], calories: 25, protein: 2, carbs: 5, fats: 0.3 },
+      { name: "Mushrooms", category: "veggie", emoji: "🍄", nutrients: ["selenium", "vitamin D", "antioxidants"], calories: 22, protein: 3.1, carbs: 3.3, fats: 0.3 },
+      { name: "Cucumber", category: "veggie", emoji: "🥒", nutrients: ["hydration", "vitamin K", "low calorie"], calories: 16, protein: 0.7, carbs: 3.6, fats: 0.1 },
       
       // Carbs
       { name: "Brown Rice", category: "carb", emoji: "🍚", nutrients: ["fiber", "manganese"], calories: 111, protein: 3, carbs: 23, fats: 1 },

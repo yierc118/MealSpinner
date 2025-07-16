@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb, ChevronDown, ChevronUp, BookmarkPlus, BookmarkCheck } from "lucide-react";
+import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb, ChevronDown, ChevronUp, Star } from "lucide-react";
 import { type Recipe } from "@shared/schema";
 
 interface RecipeCardProps {
@@ -217,11 +217,7 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
               : "bg-coral-500 hover:bg-coral-600 text-white"
           }`}
         >
-          {isSaved ? (
-            <BookmarkCheck className="w-4 h-4 mr-2" />
-          ) : (
-            <BookmarkPlus className="w-4 h-4 mr-2" />
-          )}
+          <Star className={`w-4 h-4 mr-2 ${isSaved ? 'fill-current' : ''}`} />
           {isSaved ? "Saved!" : "Save Recipe"}
         </Button>
         {onShuffle && (

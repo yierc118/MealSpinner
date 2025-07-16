@@ -91,6 +91,12 @@ export class MemStorage implements IStorage {
       { name: "Sweet Potato", category: "carb", emoji: "🍠", nutrients: ["betaCarotene", "fiber"], calories: 112, protein: 2, carbs: 26, fats: 0 },
       { name: "Pasta", category: "carb", emoji: "🍝", nutrients: ["energy", "folate"], calories: 131, protein: 5, carbs: 25, fats: 1 },
       { name: "Oats", category: "carb", emoji: "🥣", nutrients: ["fiber", "protein"], calories: 389, protein: 17, carbs: 66, fats: 7 },
+      { name: "Pumpkin", category: "carb", emoji: "🎃", nutrients: ["vitamin A", "fiber", "beta-carotene"], calories: 26, protein: 1, carbs: 6.5, fats: 0.1 },
+      { name: "Soba Noodles", category: "carb", emoji: "🍜", nutrients: ["manganese", "fiber", "plant protein"], calories: 99, protein: 5, carbs: 21, fats: 0.1 },
+      { name: "Udon Noodles", category: "carb", emoji: "🍜", nutrients: ["carbs", "b vitamins"], calories: 127, protein: 3, carbs: 25, fats: 0.5 },
+      { name: "Konjac", category: "carb", emoji: "🌫️", nutrients: ["low calorie", "glucomannan fiber"], calories: 10, protein: 0.1, carbs: 3, fats: 0 },
+      { name: "Bread", category: "carb", emoji: "🍞", nutrients: ["carbs", "fiber", "iron"], calories: 265, protein: 9, carbs: 49, fats: 3.2 },
+      { name: "Potato", category: "carb", emoji: "🥔", nutrients: ["potassium", "vitamin C", "carbs"], calories: 77, protein: 2, carbs: 17, fats: 0.1 },
     ];
 
     ingredientData.forEach(ingredient => {

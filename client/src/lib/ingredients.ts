@@ -35,6 +35,11 @@ export const NUTRIENT_COLORS = {
   "vitamin D": "bg-yellow-600",
   "vitamin K": "bg-green-400",
   "low calorie": "bg-blue-200",
+  "vitamin A": "bg-orange-500",
+  "beta-carotene": "bg-orange-400",
+  "glucomannan fiber": "bg-gray-300",
+  "b vitamins": "bg-yellow-400",
+  carbs: "bg-amber-300",
 } as const;
 
 export const getNutrientColor = (nutrient: string): string => {

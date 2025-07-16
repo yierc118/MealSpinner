@@ -129,15 +129,15 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
           </div>
         </div>
         {recipe.source && recipe.source.label && recipe.source.url && (
-          <div className="mt-3">
+          <div className="mt-3 flex justify-center">
             <Button
               variant="outline"
               size="sm"
-              className="text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 h-auto py-1 px-3"
+              className="text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 h-auto py-1.5 px-3 max-w-xs truncate"
               onClick={() => window.open(recipe.source.url, '_blank', 'noopener,noreferrer')}
             >
-              <ExternalLink className="w-3 h-3 mr-1" />
-              {recipe.source.label}
+              <ExternalLink className="w-3 h-3 mr-1 flex-shrink-0" />
+              <span className="truncate">{recipe.source.label}</span>
             </Button>
           </div>
         )}

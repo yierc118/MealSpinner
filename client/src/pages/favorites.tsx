@@ -101,15 +101,17 @@ export default function Favorites() {
 
                     {/* Source Button */}
                     {recipe.source && recipe.source.label && recipe.source.url && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 h-auto py-1 px-2"
-                        onClick={() => window.open(recipe.source.url, '_blank', 'noopener,noreferrer')}
-                      >
-                        <ExternalLink className="w-3 h-3 mr-1" />
-                        {recipe.source.label}
-                      </Button>
+                      <div className="mt-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 h-auto py-1.5 px-2 w-full truncate"
+                          onClick={() => window.open(recipe.source.url, '_blank', 'noopener,noreferrer')}
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1 flex-shrink-0" />
+                          <span className="truncate">{recipe.source.label}</span>
+                        </Button>
+                      </div>
                     )}
                   </div>
                 </CardContent>

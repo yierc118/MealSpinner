@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import SlotMachine from "@/components/slot-machine";
 import RecipeCard from "@/components/recipe-card";
 import { Card, CardContent } from "@/components/ui/card";
-import { type Ingredient, type Recipe } from "@shared/schema";
+import { type Ingredient, type Recipe, type UserProfile } from "@shared/schema";
 import { useIngredientStore } from "@/lib/ingredient-store";
 
 export default function Home() {
@@ -17,8 +17,78 @@ export default function Home() {
     carb: null,
   });
 
-  // Use ingredient store instead of API
-  const { ingredients } = useIngredientStore();
+  // Get user-added ingredients from store
+  const { ingredients: userIngredients } = useIngredientStore();
+
+  // Fetch default ingredients from server
+  const { data: defaultIngredients } = useQuery<Ingredient[]>({
+    queryKey: ["/api/ingredients"],
+  });
+
+  // Fetch user profile for dietary filtering
+  const { data: userProfile } = useQuery<UserProfile>({
+    queryKey: ["/api/profile"],
+  });
+
+  // Combine and filter ingredients based on user preferences
+  const allIngredients = useMemo(() => {
+    if (!defaultIngredients) return userIngredients;
+    
+    // Combine default and user ingredients
+    const combined = [...defaultIngredients, ...userIngredients];
+    
+    // Remove duplicates based on name (case-insensitive)
+    const uniqueIngredients = combined.filter((ingredient, index) => {
+      return combined.findIndex(i => 
+        i.name.toLowerCase().trim() === ingredient.name.toLowerCase().trim() && 
+        i.category === ingredient.category
+      ) === index;
+    });
+    
+    // Filter based on dietary restrictions
+    if (!userProfile?.dietaryRestrictions || userProfile.dietaryRestrictions.length === 0) {
+      return uniqueIngredients;
+    }
+    
+    return uniqueIngredients.filter(ingredient => {
+      // Apply dietary restriction filters
+      const restrictions = userProfile.dietaryRestrictions || [];
+      
+      // Vegan filtering
+      if (restrictions.includes("Vegan")) {
+        const nonVeganIngredients = ["chicken", "salmon", "beef", "eggs", "white fish", "prawn", "scallop", "lamb", "greek yogurt", "cottage cheese"];
+        if (nonVeganIngredients.some(nonVegan => ingredient.name.toLowerCase().includes(nonVegan))) {
+          return false;
+        }
+      }
+      
+      // Vegetarian filtering
+      if (restrictions.includes("Vegetarian")) {
+        const nonVegetarianIngredients = ["chicken", "salmon", "beef", "white fish", "prawn", "scallop", "lamb"];
+        if (nonVegetarianIngredients.some(nonVeg => ingredient.name.toLowerCase().includes(nonVeg))) {
+          return false;
+        }
+      }
+      
+      // Dairy-Free filtering
+      if (restrictions.includes("Dairy-Free")) {
+        const dairyIngredients = ["greek yogurt", "cottage cheese", "cheese"];
+        if (dairyIngredients.some(dairy => ingredient.name.toLowerCase().includes(dairy))) {
+          return false;
+        }
+      }
+      
+      // Gluten-Free filtering
+      if (restrictions.includes("Gluten-Free")) {
+        const glutenIngredients = ["whole wheat pasta", "bread", "wheat"];
+        if (glutenIngredients.some(gluten => ingredient.name.toLowerCase().includes(gluten))) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+  }, [defaultIngredients, userIngredients, userProfile]);
 
   const { data: recipes, isLoading: recipesLoading } = useQuery<Recipe[]>({
     queryKey: ["/api/recipes/search", selectedIngredients.protein?.name, selectedIngredients.veggie?.name, selectedIngredients.carb?.name],
@@ -53,10 +123,27 @@ export default function Home() {
             <div className="text-center mb-8">
               <h3 className="text-2xl font-bold text-gray-800 mb-2">Meal Spinner</h3>
               <p className="text-gray-600">Mix and match ingredients for your perfect meal</p>
+              
+              {/* Ingredient Stats */}
+              <div className="flex flex-wrap justify-center gap-2 mt-4">
+                <div className="text-xs bg-gray-100 px-3 py-1 rounded-full text-gray-600">
+                  {allIngredients.length} total ingredients
+                </div>
+                {defaultIngredients && userIngredients.length > 0 && (
+                  <div className="text-xs bg-coral-100 px-3 py-1 rounded-full text-coral-700">
+                    {userIngredients.length} custom added
+                  </div>
+                )}
+                {userProfile?.dietaryRestrictions && userProfile.dietaryRestrictions.length > 0 && (
+                  <div className="text-xs bg-green-100 px-3 py-1 rounded-full text-green-700">
+                    {userProfile.dietaryRestrictions.join(", ")} filtered
+                  </div>
+                )}
+              </div>
             </div>
             
             <SlotMachine
-              ingredients={ingredients}
+              ingredients={allIngredients}
               onSelectionChange={setSelectedIngredients}
               selectedIngredients={selectedIngredients}
             />

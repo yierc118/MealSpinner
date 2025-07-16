@@ -44,7 +44,7 @@ const defaultIngredients: Ingredient[] = [
 interface IngredientStore {
   ingredients: Ingredient[];
   nextId: number;
-  addIngredient: (name: string, category: string) => Promise<void>;
+  addIngredient: (name: string, category: string, defaultIngredients?: Ingredient[]) => Promise<void>;
   removeIngredient: (id: number) => void;
   getIngredientsByCategory: (category: string) => Ingredient[];
   resetToDefaults: () => void;
@@ -56,8 +56,20 @@ export const useIngredientStore = create<IngredientStore>()(
       ingredients: defaultIngredients,
       nextId: 31, // Start after the default ingredients
 
-      addIngredient: async (name: string, category: string) => {
-        const { nextId } = get();
+      addIngredient: async (name: string, category: string, defaultIngredients: Ingredient[] = []) => {
+        const { nextId, ingredients: userIngredients } = get();
+        const trimmedName = name.trim();
+        
+        // Check for duplicates in both user ingredients and default ingredients
+        const allExisting = [...userIngredients, ...defaultIngredients];
+        const isDuplicate = allExisting.some(ingredient => 
+          ingredient.name.toLowerCase() === trimmedName.toLowerCase() && 
+          ingredient.category === category
+        );
+        
+        if (isDuplicate) {
+          throw new Error(`${trimmedName} already exists in ${category === 'veggie' ? 'vegetables' : category}`);
+        }
         
         try {
           // Call OpenAI API to generate ingredient data
@@ -66,7 +78,7 @@ export const useIngredientStore = create<IngredientStore>()(
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ name: name.trim(), category }),
+            body: JSON.stringify({ name: trimmedName, category }),
           });
 
           if (!response.ok) {

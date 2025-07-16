@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { useIngredientStore } from "@/lib/ingredient-store";
+import { type Ingredient } from "@shared/schema";
 import { ChevronDown, ChevronUp, Plus, Trash2, Settings2 } from "lucide-react";
 
 const addIngredientSchema = z.object({
@@ -35,6 +37,11 @@ export default function IngredientManager() {
     getIngredientsByCategory,
     resetToDefaults 
   } = useIngredientStore();
+
+  // Fetch default ingredients for duplicate checking
+  const { data: defaultIngredients } = useQuery<Ingredient[]>({
+    queryKey: ["/api/ingredients"],
+  });
 
   const form = useForm<AddIngredientForm>({
     resolver: zodResolver(addIngredientSchema),
@@ -63,7 +70,7 @@ export default function IngredientManager() {
   const onSubmit = async (data: AddIngredientForm) => {
     setIsGenerating(true);
     try {
-      await addIngredient(data.name, data.category);
+      await addIngredient(data.name, data.category, defaultIngredients || []);
       form.reset();
       toast({
         title: "Ingredient added!",
@@ -71,8 +78,8 @@ export default function IngredientManager() {
       });
     } catch (error) {
       toast({
-        title: "Warning",
-        description: `${data.name} was added but with basic data only. AI generation failed.`,
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to add ingredient. Please try again.",
         variant: "destructive",
       });
     } finally {

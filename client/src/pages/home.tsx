@@ -1,21 +1,20 @@
-import { useState, useMemo, useEffect } from "react";
+import { useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import SlotMachine from "@/components/slot-machine";
 import RecipeCard from "@/components/recipe-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { type Ingredient, type Recipe, type UserProfile } from "@shared/schema";
 import { useIngredientStore } from "@/lib/ingredient-store";
+import { useSpinnerStore } from "@/lib/spinner-store";
 
 export default function Home() {
-  const [selectedIngredients, setSelectedIngredients] = useState<{
-    protein: Ingredient | null;
-    veggie: Ingredient | null;
-    carb: Ingredient | null;
-  }>({
-    protein: null,
-    veggie: null,
-    carb: null,
-  });
+  // Get state from persistent spinner store
+  const { 
+    selectedIngredients, 
+    currentRecipe, 
+    setSelectedIngredients, 
+    setCurrentRecipe 
+  } = useSpinnerStore();
 
   // Get user-added ingredients from store
   const { ingredients: userIngredients } = useIngredientStore();
@@ -125,14 +124,17 @@ export default function Home() {
     }
   });
 
-  const [currentRecipe, setCurrentRecipe] = useState<Recipe | null>(null);
-  
   // Update current recipe when recipes data changes
   useEffect(() => {
     if (recipes && recipes.length > 0) {
       setCurrentRecipe(recipes[0]);
     }
-  }, [recipes]);
+  }, [recipes, setCurrentRecipe]);
+
+  // Reset current recipe when ingredients change (new spin)
+  useEffect(() => {
+    setCurrentRecipe(null);
+  }, [selectedIngredients.protein?.name, selectedIngredients.veggie?.name, selectedIngredients.carb?.name, setCurrentRecipe]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 pb-20">
@@ -219,7 +221,7 @@ export default function Home() {
                     isLoading={false}
                     onShuffle={() => {
                       setCurrentRecipe(null);
-                      refetchRecipes();
+                      refetch();
                     }}
                   />
                 )

@@ -25,6 +25,8 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
     if (recipe?.id) {
       const savedRecipes = JSON.parse(localStorage.getItem('favoriteRecipes') || '[]');
       setIsSaved(savedRecipes.some((saved: any) => saved.id === recipe.id));
+    } else {
+      setIsSaved(false);
     }
   }, [recipe?.id]);
 

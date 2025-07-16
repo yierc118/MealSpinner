@@ -123,6 +123,11 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- July 16, 2025: Fixed save button state management to show "Save Recipe" initially, "Saved!" only after saving
+- July 16, 2025: Replaced bookmark icons with star icons in save button for consistency with favorites tab
+- July 16, 2025: Implemented persistent spinner state across page navigation using Zustand store with localStorage
+- July 16, 2025: Fixed shuffle recipe functionality with proper recipe state management and refetch integration
+- July 16, 2025: Enhanced state persistence to maintain ingredient selections and current recipe when navigating between pages
 - July 16, 2025: Implemented OpenAI integration for automatic ingredient data generation
 - July 16, 2025: Added AI-powered nutritional data generation (emoji, nutrients, calories, macros) 
 - July 16, 2025: Enhanced ingredient manager with visual indicators for AI-generated ingredients

@@ -221,7 +221,7 @@ export default function Home() {
                     isLoading={false}
                     onShuffle={() => {
                       setCurrentRecipe(null);
-                      refetch();
+                      refetchRecipes();
                     }}
                   />
                 )
@@ -236,9 +236,17 @@ export default function Home() {
         <section>
           <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl geometric-shadow">
             <CardContent className="p-8 text-center">
-              <div className="text-6xl mb-4">🍽️</div>
-              <h3 className="text-xl font-semibold text-gray-800 mb-2">No recipes found</h3>
-              <p className="text-gray-600">Try different ingredient combinations to discover new recipes!</p>
+              <div className="text-6xl mb-4">👨‍🍳</div>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">The AI chef is stumped — try spinning again!</h3>
+              <p className="text-gray-600">Sometimes even the best chefs need a fresh perspective on ingredients!</p>
+              <div className="mt-6">
+                <button
+                  onClick={() => refetchRecipes()}
+                  className="px-6 py-2 bg-coral-500 hover:bg-coral-600 text-white rounded-lg font-medium transition-colors"
+                >
+                  Try Again
+                </button>
+              </div>
             </CardContent>
           </Card>
         </section>

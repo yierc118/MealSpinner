@@ -1,4 +1,4 @@
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import SlotMachine from "@/components/slot-machine";
 import RecipeCard from "@/components/recipe-card";
@@ -89,6 +89,9 @@ export default function Home() {
     });
   }, [defaultIngredients, userIngredients, userProfile]);
 
+  // Add shuffle counter to force new recipes when shuffling
+  const [shuffleCount, setShuffleCount] = useState(0);
+
   const { data: recipes, isLoading: recipesLoading, refetch: refetchRecipes } = useQuery<Recipe[]>({
     queryKey: [
       "/api/recipes/search", 
@@ -96,7 +99,8 @@ export default function Home() {
       selectedIngredients.veggie?.name, 
       selectedIngredients.carb?.name,
       userProfile?.nutritionStyle,
-      userProfile?.dietaryRestrictions
+      userProfile?.dietaryRestrictions,
+      shuffleCount // Add shuffle counter to force refetch
     ],
     enabled: !!(selectedIngredients.protein && selectedIngredients.veggie && selectedIngredients.carb),
     queryFn: async () => {
@@ -114,6 +118,11 @@ export default function Home() {
         userProfile.dietaryRestrictions.forEach(restriction => {
           params.append('dietaryRestrictions', restriction);
         });
+      }
+      
+      // Add shuffle seed to get different results
+      if (shuffleCount > 0) {
+        params.append('shuffle', shuffleCount.toString());
       }
       
       const response = await fetch(`/api/recipes/search?${params}`);
@@ -221,7 +230,7 @@ export default function Home() {
                     isLoading={false}
                     onShuffle={() => {
                       setCurrentRecipe(null);
-                      refetchRecipes();
+                      setShuffleCount(prev => prev + 1);
                     }}
                   />
                 )

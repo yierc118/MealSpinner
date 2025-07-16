@@ -132,7 +132,11 @@ export class MemStorage implements IStorage {
           "Serve over rice"
         ],
         cookingTips: "For best results, don't overcrowd the pan when cooking chicken. Steam broccoli until bright green and tender-crisp.",
-        requiredIngredients: { protein: "Chicken", veggie: "Broccoli", carb: "Brown Rice" }
+        requiredIngredients: { protein: "Chicken", veggie: "Broccoli", carb: "Brown Rice" },
+        source: {
+          label: "Inspired by EatingWell's Teriyaki Chicken Bowl",
+          url: "https://www.eatingwell.com/recipe/279007/teriyaki-chicken-bowl/"
+        }
       },
       {
         title: "Grilled Salmon with Roasted Vegetables",
@@ -161,7 +165,11 @@ export class MemStorage implements IStorage {
           "Serve salmon over quinoa with roasted vegetables"
         ],
         cookingTips: "Don't flip salmon too early - let it develop a nice crust. Vegetables should be tender but still have some bite.",
-        requiredIngredients: { protein: "Salmon", veggie: "Bell Peppers", carb: "Quinoa" }
+        requiredIngredients: { protein: "Salmon", veggie: "Bell Peppers", carb: "Quinoa" },
+        source: {
+          label: "Adapted from Allrecipes Grilled Salmon",
+          url: "https://www.allrecipes.com/recipe/12720/grilled-salmon-i/"
+        }
       }
     ];
 

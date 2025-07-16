@@ -50,7 +50,10 @@ export const recipes = pgTable("recipes", {
     veggie: string;
     carb: string;
   }>(),
-  source: text("source"),
+  source: json("source").$type<{
+    label: string;
+    url: string;
+  }>(),
 });
 
 export const userProfiles = pgTable("user_profiles", {

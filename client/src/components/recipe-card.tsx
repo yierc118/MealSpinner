@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb, ChevronDown, ChevronUp, Star } from "lucide-react";
+import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb, ChevronDown, ChevronUp, Star, ExternalLink } from "lucide-react";
 import { type Recipe } from "@shared/schema";
 
 interface RecipeCardProps {
@@ -112,12 +112,17 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
             <span>{recipe.calories} cal</span>
           </div>
         </div>
-        {/* @ts-ignore - source field may not be in all Recipe types yet */}
-        {recipe.source && recipe.source !== "AI Generated" && recipe.source !== "Basic Recipe Template" && (
+        {recipe.source && recipe.source.label && recipe.source.url && (
           <div className="mt-3">
-            <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-              Source: {/* @ts-ignore */}{recipe.source}
-            </Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 h-auto py-1 px-3"
+              onClick={() => window.open(recipe.source.url, '_blank', 'noopener,noreferrer')}
+            >
+              <ExternalLink className="w-3 h-3 mr-1" />
+              {recipe.source.label}
+            </Button>
           </div>
         )}
       </div>

@@ -62,7 +62,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const prompt = `Find a real-world recipe that includes these three main ingredients: ${protein}, ${veggie}, and ${carb}${dietaryText}${nutritionText}. 
 
-Please search for an authentic recipe from reputable cooking websites or cookbooks and return the information in this exact JSON format. If you find the recipe from a website, include the full URL in the source field. If you cannot find a specific recipe image URL, provide a realistic food photography URL that represents this dish well:
+Please search for an authentic recipe from reputable cooking websites or cookbooks and return the information in this exact JSON format. 
+
+For the source field, provide an object with:
+- label: A descriptive text like "Inspired by EatingWell's Shrimp & Broccoli Stir-Fry" or "Adapted from Allrecipes Chicken Teriyaki" (do NOT include the raw URL)
+- url: The actual full URL of the source recipe website
+
+If you cannot find a specific recipe image URL, provide a realistic food photography URL that represents this dish well:
 
 {
   "title": "Recipe Name",
@@ -109,7 +115,14 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
                 items: { type: "string" }
               },
               cookingTip: { type: "string" },
-              source: { type: "string" }
+              source: { 
+                type: "object",
+                properties: {
+                  label: { type: "string" },
+                  url: { type: "string" }
+                },
+                required: ["label", "url"]
+              }
             },
             required: ["title", "description", "keyIngredients", "instructions"]
           }
@@ -129,11 +142,11 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
       
       // If we have a source URL, try to extract the actual recipe image
       if (recipeData.source && 
-          recipeData.source !== 'AI Generated' && 
-          recipeData.source.startsWith('http')) {
+          recipeData.source.url && 
+          recipeData.source.url.startsWith('http')) {
         
-        console.log(`Attempting to extract image from source: ${recipeData.source}`);
-        const extractionResult = await extractImageFromUrl(recipeData.source);
+        console.log(`Attempting to extract image from source: ${recipeData.source.url}`);
+        const extractionResult = await extractImageFromUrl(recipeData.source.url);
         
         if (extractionResult.imageUrl) {
           console.log(`Successfully extracted image: ${extractionResult.imageUrl}`);
@@ -182,7 +195,7 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
         instructions: recipeData.instructions || [],
         cookingTips: recipeData.cookingTip || "",
         requiredIngredients: { protein, veggie, carb },
-        source: recipeData.source || "AI Generated"
+        source: recipeData.source || null
       };
       
       res.json([recipe]); // Return as array for frontend compatibility

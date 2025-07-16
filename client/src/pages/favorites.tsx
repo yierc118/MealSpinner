@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Users, Flame, Trash2 } from "lucide-react";
+import { Clock, Users, Flame, Trash2, ExternalLink } from "lucide-react";
 import { type Recipe } from "@shared/schema";
 
 export default function Favorites() {
@@ -83,12 +83,17 @@ export default function Favorites() {
                       </div>
                     </div>
 
-                    {/* Source Badge */}
-                    {/* @ts-ignore - source field may not be in all Recipe types yet */}
-                    {recipe.source && recipe.source !== "AI Generated" && (
-                      <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                        {/* @ts-ignore */}{recipe.source}
-                      </Badge>
+                    {/* Source Button */}
+                    {recipe.source && recipe.source.label && recipe.source.url && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 h-auto py-1 px-2"
+                        onClick={() => window.open(recipe.source.url, '_blank', 'noopener,noreferrer')}
+                      >
+                        <ExternalLink className="w-3 h-3 mr-1" />
+                        {recipe.source.label}
+                      </Button>
                     )}
                   </div>
                 </CardContent>

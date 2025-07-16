@@ -188,7 +188,7 @@ export default function Home() {
             <CardContent className="p-6 sm:p-8">
               <div className="text-center mb-8">
                 <h3 className="text-2xl font-bold text-gray-800 mb-2">
-                  {recipesLoading ? "AI Recipe Generator" : "Recipe Suggestion"}
+                  {recipesLoading ? "AI Chef Assistant" : "Recipe Suggestion"}
                 </h3>
                 <p className="text-gray-600">
                   {recipesLoading 
@@ -221,8 +221,8 @@ export default function Home() {
         </section>
       )}
 
-      {/* Empty State */}
-      {!currentRecipe && selectedIngredients.protein && selectedIngredients.veggie && selectedIngredients.carb && (
+      {/* Empty State - Only show when not loading and no recipe */}
+      {!currentRecipe && !recipesLoading && selectedIngredients.protein && selectedIngredients.veggie && selectedIngredients.carb && (
         <section>
           <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl geometric-shadow">
             <CardContent className="p-8 text-center">

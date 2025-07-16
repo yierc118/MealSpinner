@@ -26,6 +26,7 @@ export default function IngredientManager() {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+  const [isGenerating, setIsGenerating] = useState(false);
   
   const { 
     ingredients, 
@@ -59,13 +60,24 @@ export default function IngredientManager() {
     setExpandedCategories(newExpanded);
   };
 
-  const onSubmit = (data: AddIngredientForm) => {
-    addIngredient(data.name, data.category);
-    form.reset();
-    toast({
-      title: "Ingredient added!",
-      description: `${data.name} has been added to ${data.category === 'veggie' ? 'vegetables' : data.category}.`,
-    });
+  const onSubmit = async (data: AddIngredientForm) => {
+    setIsGenerating(true);
+    try {
+      await addIngredient(data.name, data.category);
+      form.reset();
+      toast({
+        title: "Ingredient added!",
+        description: `${data.name} has been added to ${data.category === 'veggie' ? 'vegetables' : data.category} with AI-generated nutritional data.`,
+      });
+    } catch (error) {
+      toast({
+        title: "Warning",
+        description: `${data.name} was added but with basic data only. AI generation failed.`,
+        variant: "destructive",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleRemoveIngredient = (id: number, name: string) => {
@@ -167,10 +179,20 @@ export default function IngredientManager() {
                   <div className="flex space-x-3">
                     <Button
                       type="submit"
-                      className="bg-coral-500 hover:bg-coral-600 text-white"
+                      disabled={isGenerating}
+                      className="bg-coral-500 hover:bg-coral-600 text-white disabled:opacity-50"
                     >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add Ingredient
+                      {isGenerating ? (
+                        <>
+                          <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-4 h-4 mr-2" />
+                          Add Ingredient
+                        </>
+                      )}
                     </Button>
                     <Button
                       type="button"
@@ -225,27 +247,56 @@ export default function IngredientManager() {
                             No ingredients in this category yet.
                           </p>
                         ) : (
-                          categoryIngredients.map((ingredient) => (
-                            <div
-                              key={ingredient.id}
-                              className="flex items-center justify-between p-2 bg-gray-50 rounded-lg"
-                            >
-                              <div className="flex items-center space-x-2">
-                                <span className="text-lg">{ingredient.emoji}</span>
-                                <span className="text-sm font-medium text-gray-700">
-                                  {ingredient.name}
-                                </span>
-                              </div>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleRemoveIngredient(ingredient.id, ingredient.name)}
-                                className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0"
+                          categoryIngredients.map((ingredient) => {
+                            const hasAiData = ingredient.calories! > 0 || ingredient.protein! > 0 || ingredient.carbs! > 0 || ingredient.fats! > 0;
+                            return (
+                              <div
+                                key={ingredient.id}
+                                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
                               >
-                                <Trash2 className="w-3 h-3" />
-                              </Button>
-                            </div>
-                          ))
+                                <div className="flex items-center space-x-3 flex-1">
+                                  <span className="text-lg">{ingredient.emoji}</span>
+                                  <div className="flex-1">
+                                    <div className="flex items-center space-x-2">
+                                      <span className="text-sm font-medium text-gray-700">
+                                        {ingredient.name}
+                                      </span>
+                                      {hasAiData && (
+                                        <Badge variant="secondary" className="text-xs bg-coral-100 text-coral-700 border-coral-200">
+                                          AI Enhanced
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    {hasAiData && (
+                                      <div className="text-xs text-gray-500 mt-1">
+                                        {ingredient.calories}cal • {ingredient.protein}g protein • {ingredient.carbs}g carbs • {ingredient.fats}g fat
+                                      </div>
+                                    )}
+                                    {ingredient.nutrients && ingredient.nutrients.length > 0 && (
+                                      <div className="flex space-x-1 mt-1">
+                                        {ingredient.nutrients.slice(0, 3).map((nutrient, index) => (
+                                          <span
+                                            key={index}
+                                            className="text-xs px-1.5 py-0.5 bg-gray-200 text-gray-600 rounded"
+                                          >
+                                            {nutrient}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleRemoveIngredient(ingredient.id, ingredient.name)}
+                                  className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0 flex-shrink-0"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            );
+                          })
                         )}
                       </div>
                     </div>

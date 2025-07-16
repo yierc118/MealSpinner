@@ -123,6 +123,11 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- July 16, 2025: Implemented OpenAI integration for automatic ingredient data generation
+- July 16, 2025: Added AI-powered nutritional data generation (emoji, nutrients, calories, macros) 
+- July 16, 2025: Enhanced ingredient manager with visual indicators for AI-generated ingredients
+- July 16, 2025: Created ingredient store using Zustand with persistent local storage
+- July 16, 2025: Added realistic slot machine reel animation with staggered stopping effects
 - January 8, 2025: Created custom Monument Valley-style logo icon combining spinning elements with food items in soft pastel colors
 - January 8, 2025: Added bottom tab bar with Spinner and Favorite tabs for main navigation  
 - January 8, 2025: Created Favorites page showing saved recipes with placeholder content

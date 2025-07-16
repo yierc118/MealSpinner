@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { User, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import MealSpinnerLogo from "./meal-spinner-logo";
+import logoImage from "@assets/ChatGPT Image 2025年7月16日 上午11_28_40_1752636647859.png";
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -11,10 +11,12 @@ export default function Navigation() {
       <div className="max-w-6xl mx-auto px-4 py-1">
         <div className="flex items-center justify-between">
           <Link href="/">
-            <div className="flex items-center space-x-2 cursor-pointer">
-              <div className="w-8 h-8 rounded-xl geometric-shadow">
-                <MealSpinnerLogo size={32} />
-              </div>
+            <div className="flex items-center space-x-3 cursor-pointer">
+              <img 
+                src={logoImage} 
+                alt="Meal Spinner Logo" 
+                className="w-10 h-10 object-contain"
+              />
               <h1 className="text-lg font-bold text-gray-800">Meal Spinner</h1>
             </div>
           </Link>

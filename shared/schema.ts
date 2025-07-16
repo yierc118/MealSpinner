@@ -1,17 +1,27 @@
-import { pgTable, text, serial, integer, boolean, json } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, json, varchar, timestamp, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Session storage table for Replit Auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table for Replit Auth
 export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  nutritionStyle: text("nutrition_style").notNull().default("balanced"),
-  dietaryRestrictions: text("dietary_restrictions").array().default([]),
-  macroGoals: json("macro_goals").$type<{
-    protein: number;
-    carbs: number;
-    fats: number;
-  }>().default({ protein: 30, carbs: 40, fats: 30 }),
+  id: varchar("id").primaryKey().notNull(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const ingredients = pgTable("ingredients", {
@@ -99,12 +109,13 @@ export const favoriteRecipes = pgTable("favorite_recipes", {
   savedAt: text("saved_at").notNull().default("now()"),
 });
 
-export const insertUserSchema = createInsertSchema(users).omit({ id: true });
+export const insertUserSchema = createInsertSchema(users);
 export const insertIngredientSchema = createInsertSchema(ingredients).omit({ id: true });
 export const insertRecipeSchema = createInsertSchema(recipes).omit({ id: true });
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true });
 export const insertFavoriteRecipeSchema = createInsertSchema(favoriteRecipes).omit({ id: true });
 
+export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Ingredient = typeof ingredients.$inferSelect;

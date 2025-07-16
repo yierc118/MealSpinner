@@ -1,10 +1,12 @@
 import { Link, useLocation } from "wouter";
-import { User, Utensils } from "lucide-react";
+import { User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 import logoImage from "@assets/ChatGPT Image 2025年7月16日 上午11_28_40_1752636647859.png";
 
 export default function Navigation() {
   const [location] = useLocation();
+  const { user } = useAuth();
 
   return (
     <nav className="bg-white/80 backdrop-blur-sm border-b border-coral-400/20 sticky top-0 z-50">
@@ -21,20 +23,48 @@ export default function Navigation() {
             </div>
           </Link>
           
-          {/* Profile Button */}
-          <Link href="/profile">
+          <div className="flex items-center space-x-2">
+            {/* User info */}
+            {user && (
+              <div className="flex items-center space-x-2">
+                {user.profileImageUrl && (
+                  <img 
+                    src={user.profileImageUrl} 
+                    alt="Profile" 
+                    className="w-8 h-8 rounded-full object-cover"
+                  />
+                )}
+                <span className="text-sm text-gray-700 hidden sm:block">
+                  {user.firstName || user.email || 'User'}
+                </span>
+              </div>
+            )}
+            
+            {/* Profile Button */}
+            <Link href="/profile">
+              <Button
+                variant={location === "/profile" ? "default" : "ghost"}
+                size="icon"
+                className={`w-9 h-9 rounded-full transition-all ${
+                  location === "/profile"
+                    ? "bg-coral-500 text-white hover:bg-coral-600 geometric-shadow" 
+                    : "text-gray-600 hover:text-coral-500 hover:bg-coral-50"
+                }`}
+              >
+                <User className="w-4 h-4" />
+              </Button>
+            </Link>
+            
+            {/* Logout Button */}
             <Button
-              variant={location === "/profile" ? "default" : "ghost"}
+              variant="ghost"
               size="icon"
-              className={`w-9 h-9 rounded-full transition-all ${
-                location === "/profile"
-                  ? "bg-coral-500 text-white hover:bg-coral-600 geometric-shadow" 
-                  : "text-gray-600 hover:text-coral-500 hover:bg-coral-50"
-              }`}
+              onClick={() => window.location.href = '/api/logout'}
+              className="w-9 h-9 rounded-full text-gray-600 hover:text-red-500 hover:bg-red-50 transition-all"
             >
-              <User className="w-4 h-4" />
+              <LogOut className="w-4 h-4" />
             </Button>
-          </Link>
+          </div>
         </div>
       </div>
     </nav>

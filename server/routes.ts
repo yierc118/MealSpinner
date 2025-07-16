@@ -1,14 +1,28 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertUserProfileSchema, insertFavoriteRecipeSchema, insertIngredientSchema } from "@shared/schema";
 import OpenAI from "openai";
 import { GoogleGenAI } from "@google/genai";
 import { extractImageFromUrl } from "./image-extractor";
-import { generateImageUrlWithGemini } from "./image-generator";
 import { getFoodImageWithFallback, validateImageUrl } from "./utils/image";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
   
   // Initialize Gemini AI
   const genai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY || "" });
@@ -189,7 +203,7 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
       // Fallback: Return a basic structured response
       const fallbackRecipe = {
         id: Date.now(), // Generate unique ID based on timestamp
-        title: `${protein} with ${veggie} and ${carb}`,
+        title: `${typeof protein === 'string' ? protein : ''} with ${typeof veggie === 'string' ? veggie : ''} and ${typeof carb === 'string' ? carb : ''}`,
         description: `A simple and nutritious meal combining ${protein}, ${veggie}, and ${carb}.`,
         imageUrl: "/default-recipe.svg",
         cookingTime: 25,

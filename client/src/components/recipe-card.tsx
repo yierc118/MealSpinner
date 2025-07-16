@@ -20,23 +20,18 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
   const [instructionsExpanded, setInstructionsExpanded] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
 
-  // Check if recipe is saved when component loads or recipe changes
+  // Reset save state when recipe changes (always start with "Save Recipe")
   useEffect(() => {
-    if (recipe?.id) {
-      const savedRecipes = JSON.parse(localStorage.getItem('favoriteRecipes') || '[]');
-      const isRecipeSaved = savedRecipes.some((saved: any) => saved.id === recipe.id);
-      setIsSaved(isRecipeSaved);
-    } else {
-      setIsSaved(false);
-    }
-  }, [recipe]);
+    setIsSaved(false);
+  }, [recipe?.id]);
 
   const handleSaveRecipe = () => {
     if (!recipe) return;
     
     const savedRecipes = JSON.parse(localStorage.getItem('favoriteRecipes') || '[]');
+    const isAlreadySaved = savedRecipes.some((saved: any) => saved.id === recipe.id);
     
-    if (isSaved) {
+    if (isAlreadySaved) {
       // Remove from favorites
       const updatedRecipes = savedRecipes.filter((saved: any) => saved.id !== recipe.id);
       localStorage.setItem('favoriteRecipes', JSON.stringify(updatedRecipes));

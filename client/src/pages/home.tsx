@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import SlotMachine from "@/components/slot-machine";
 import RecipeCard from "@/components/recipe-card";
@@ -90,7 +90,7 @@ export default function Home() {
     });
   }, [defaultIngredients, userIngredients, userProfile]);
 
-  const { data: recipes, isLoading: recipesLoading } = useQuery<Recipe[]>({
+  const { data: recipes, isLoading: recipesLoading, refetch: refetchRecipes } = useQuery<Recipe[]>({
     queryKey: [
       "/api/recipes/search", 
       selectedIngredients.protein?.name, 
@@ -125,7 +125,14 @@ export default function Home() {
     }
   });
 
-  const currentRecipe = recipes && recipes.length > 0 ? recipes[0] : null;
+  const [currentRecipe, setCurrentRecipe] = useState<Recipe | null>(null);
+  
+  // Update current recipe when recipes data changes
+  useEffect(() => {
+    if (recipes && recipes.length > 0) {
+      setCurrentRecipe(recipes[0]);
+    }
+  }, [recipes]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 pb-20">

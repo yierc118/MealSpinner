@@ -71,8 +71,5 @@
     <circle cx="650" cy="300" r="16" fill="#ff9800"/> <!-- Root vegetable -->
   </g>
   
-  <!-- Subtle text -->
-  <text x="400" y="340" font-family="Arial, sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#ffffff" opacity="0.9">
-    Recipe Image Loading...
-  </text>
+
 </svg>

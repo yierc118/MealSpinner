@@ -5,6 +5,7 @@ import { insertUserProfileSchema } from "@shared/schema";
 import OpenAI from "openai";
 import { GoogleGenAI } from "@google/genai";
 import { extractImageFromUrl } from "./image-extractor";
+import { generateImageUrlWithGemini } from "./image-generator";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -61,12 +62,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const prompt = `Find a real-world recipe that includes these three main ingredients: ${protein}, ${veggie}, and ${carb}${dietaryText}${nutritionText}. 
 
-Please search for an authentic recipe from reputable cooking websites or cookbooks and return the information in this exact JSON format. If you find the recipe from a website, include the full URL in the source field:
+Please search for an authentic recipe from reputable cooking websites or cookbooks and return the information in this exact JSON format. If you find the recipe from a website, include the full URL in the source field. If you cannot find a specific recipe image URL, provide a realistic food photography URL that represents this dish well:
 
 {
   "title": "Recipe Name",
   "description": "Brief recipe description (1-2 sentences)",
-  "imageUrl": "URL to recipe image if available",
+  "imageUrl": "URL to recipe image from source, or realistic food photography URL for this dish",
   "cookingTime": 30,
   "servings": 4,
   "calories": 400,
@@ -142,19 +143,29 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
         }
       }
       
-      // If no image URL provided, extraction failed, or it's a placeholder, generate a food-specific image URL
+      // If no image URL provided, extraction failed, or it's a placeholder, use Gemini to find a realistic image
       if (!finalImageUrl || finalImageUrl.includes('placeholder') || finalImageUrl === 'N/A') {
-        // Use Unsplash for reliable food photography based on ingredients
-        const searchTerms = [protein, veggie, carb].join('-').toLowerCase().replace(/\s+/g, '-');
-        finalImageUrl = `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400&q=80&s=${searchTerms}`;
+        console.log(`No valid image found, using Gemini to generate image URL for: ${recipeData.title}`);
         
-        // Try to get a more specific image based on recipe title
-        try {
-          const dishName = recipeData.title.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
-          const betterImageUrl = `https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400&q=80&s=${dishName}`;
-          finalImageUrl = betterImageUrl;
-        } catch (imageError) {
-          console.log("Using fallback image for recipe");
+        const geminiImageResult = await generateImageUrlWithGemini(recipeData.title);
+        
+        if (geminiImageResult.imageUrl) {
+          console.log(`Gemini suggested image: ${geminiImageResult.imageUrl}`);
+          finalImageUrl = geminiImageResult.imageUrl;
+        } else {
+          console.log(`Gemini image generation failed: ${geminiImageResult.error}`);
+          
+          // Final fallback to Unsplash with ingredients
+          const searchTerms = [protein, veggie, carb].join('-').toLowerCase().replace(/\s+/g, '-');
+          finalImageUrl = `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400&q=80&s=${searchTerms}`;
+          
+          try {
+            const dishName = recipeData.title.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+            const betterImageUrl = `https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400&q=80&s=${dishName}`;
+            finalImageUrl = betterImageUrl;
+          } catch (imageError) {
+            console.log("Using final fallback image for recipe");
+          }
         }
       }
       

@@ -25,10 +25,10 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
   const { addFavorite, removeFavorite, isFavorite, loadFavorites } = useFavoritesStore();
   const { toast } = useToast();
 
-  // Load favorites when component mounts
+  // Load favorites when component mounts or recipe changes
   useEffect(() => {
     loadFavorites();
-  }, [loadFavorites]);
+  }, [loadFavorites, recipe.id]);
 
   const handleSaveRecipe = async () => {
     if (!recipe || isSaving) return;

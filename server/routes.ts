@@ -160,7 +160,7 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
       
       // Convert to our Recipe format and return as array for compatibility
       const recipe = {
-        id: 1, // Temporary ID for dynamic recipes
+        id: Date.now(), // Generate unique ID based on timestamp
         title: recipeData.title,
         description: recipeData.description || "",
         imageUrl: finalImageUrl,
@@ -188,7 +188,7 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
       
       // Fallback: Return a basic structured response
       const fallbackRecipe = {
-        id: 1,
+        id: Date.now(), // Generate unique ID based on timestamp
         title: `${protein} with ${veggie} and ${carb}`,
         description: `A simple and nutritious meal combining ${protein}, ${veggie}, and ${carb}.`,
         imageUrl: "/default-recipe.svg",

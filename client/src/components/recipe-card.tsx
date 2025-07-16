@@ -4,7 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb, ChevronDown, ChevronUp } from "lucide-react";
 import { type Recipe } from "@shared/schema";
 
 interface RecipeCardProps {
@@ -15,6 +16,8 @@ interface RecipeCardProps {
 
 export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardProps) {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [ingredientsExpanded, setIngredientsExpanded] = useState(true);
+  const [instructionsExpanded, setInstructionsExpanded] = useState(true);
 
   if (isLoading) {
     return (
@@ -109,31 +112,57 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
 
       {/* Ingredients */}
       <div className="mb-6">
-        <h5 className="font-semibold text-gray-800 mb-3">Ingredients</h5>
-        <div className="space-y-2">
-          {recipe.ingredients?.map((ingredient, index) => (
-            <div key={index} className="flex items-center space-x-2 text-sm text-gray-600">
-              <div className="w-2 h-2 bg-coral-400 rounded-full"></div>
-              <span>{ingredient.amount} {ingredient.name}</span>
-            </div>
-          ))}
-        </div>
+        <Collapsible open={ingredientsExpanded} onOpenChange={setIngredientsExpanded}>
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" className="w-full justify-between p-0 h-auto">
+              <h5 className="font-semibold text-gray-800">Ingredients</h5>
+              {ingredientsExpanded ? (
+                <ChevronUp className="w-4 h-4 text-gray-500" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-gray-500" />
+              )}
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="space-y-2 mt-3">
+            {recipe.ingredients?.map((ingredient, index) => (
+              <div key={index} className="flex items-center space-x-2 text-sm text-gray-600">
+                <div className="w-2 h-2 bg-coral-400 rounded-full"></div>
+                <span>{ingredient.amount} {ingredient.name}</span>
+              </div>
+            ))}
+          </CollapsibleContent>
+        </Collapsible>
       </div>
 
       {/* Instructions */}
       {recipe.instructions && recipe.instructions.length > 0 && (
         <div className="mb-6">
-          <h5 className="font-semibold text-gray-800 mb-3">Instructions</h5>
-          <div className="space-y-2">
-            {recipe.instructions.map((instruction, index) => (
-              <div key={index} className="flex items-start space-x-3 text-sm text-gray-600">
-                <Badge variant="outline" className="min-w-6 h-6 rounded-full p-0 flex items-center justify-center">
-                  {index + 1}
-                </Badge>
-                <span>{instruction}</span>
-              </div>
-            ))}
-          </div>
+          <Collapsible open={instructionsExpanded} onOpenChange={setInstructionsExpanded}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" className="w-full justify-between p-0 h-auto">
+                <h5 className="font-semibold text-gray-800">Instructions</h5>
+                {instructionsExpanded ? (
+                  <ChevronUp className="w-4 h-4 text-gray-500" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-gray-500" />
+                )}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-2 mt-3">
+              {recipe.instructions.map((instruction, index) => {
+                // Remove existing step numbers from instruction text
+                const cleanInstruction = instruction.replace(/^(\d+\.\s*|\d+\)\s*|Step\s*\d+:?\s*)/i, '');
+                return (
+                  <div key={index} className="flex items-start space-x-3 text-sm text-gray-600">
+                    <Badge variant="outline" className="min-w-6 h-6 rounded-full p-0 flex items-center justify-center">
+                      {index + 1}
+                    </Badge>
+                    <span>{cleanInstruction}</span>
+                  </div>
+                );
+              })}
+            </CollapsibleContent>
+          </Collapsible>
         </div>
       )}
 

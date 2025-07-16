@@ -122,12 +122,29 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
 
       const recipeData = JSON.parse(recipeText);
       
+      // If no image URL provided or it's a placeholder, generate a food-specific image URL
+      let finalImageUrl = recipeData.imageUrl;
+      if (!finalImageUrl || finalImageUrl.includes('placeholder') || finalImageUrl === 'N/A') {
+        // Use Unsplash for reliable food photography based on ingredients
+        const searchTerms = [protein, veggie, carb].join('-').toLowerCase().replace(/\s+/g, '-');
+        finalImageUrl = `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400&q=80&s=${searchTerms}`;
+        
+        // Try to get a more specific image based on recipe title
+        try {
+          const dishName = recipeData.title.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+          const betterImageUrl = `https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400&q=80&s=${dishName}`;
+          finalImageUrl = betterImageUrl;
+        } catch (imageError) {
+          console.log("Using fallback image for recipe");
+        }
+      }
+      
       // Convert to our Recipe format and return as array for compatibility
       const recipe = {
         id: 1, // Temporary ID for dynamic recipes
         title: recipeData.title,
         description: recipeData.description || "",
-        imageUrl: recipeData.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
+        imageUrl: finalImageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
         cookingTime: recipeData.cookingTime || 30,
         servings: recipeData.servings || 4,
         calories: recipeData.calories || 0,

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserProfileSchema } from "@shared/schema";
+import { insertUserProfileSchema, insertFavoriteRecipeSchema, insertIngredientSchema } from "@shared/schema";
 import OpenAI from "openai";
 import { GoogleGenAI } from "@google/genai";
 import { extractImageFromUrl } from "./image-extractor";
@@ -256,6 +256,64 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
       res.json(profile);
     } catch (error) {
       res.status(400).json({ error: "Invalid profile data" });
+    }
+  });
+
+  // Get favorite recipes
+  app.get("/api/favorites", async (req, res) => {
+    try {
+      const favorites = await storage.getFavoriteRecipes();
+      res.json(favorites);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch favorites" });
+    }
+  });
+
+  // Add recipe to favorites
+  app.post("/api/favorites", async (req, res) => {
+    try {
+      const validatedData = insertFavoriteRecipeSchema.parse(req.body);
+      const favorite = await storage.addFavoriteRecipe(validatedData);
+      res.json(favorite);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid favorite recipe data" });
+    }
+  });
+
+  // Remove recipe from favorites
+  app.delete("/api/favorites/:recipeId", async (req, res) => {
+    try {
+      const recipeId = parseInt(req.params.recipeId);
+      const removed = await storage.removeFavoriteRecipe(recipeId);
+      if (removed) {
+        res.json({ success: true });
+      } else {
+        res.status(404).json({ error: "Favorite not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ error: "Failed to remove favorite" });
+    }
+  });
+
+  // Check if recipe is favorited
+  app.get("/api/favorites/check/:recipeId", async (req, res) => {
+    try {
+      const recipeId = parseInt(req.params.recipeId);
+      const isFavorite = await storage.isFavoriteRecipe(recipeId);
+      res.json({ isFavorite });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to check favorite status" });
+    }
+  });
+
+  // Create ingredient with AI data
+  app.post("/api/ingredients", async (req, res) => {
+    try {
+      const validatedData = insertIngredientSchema.parse(req.body);
+      const ingredient = await storage.createIngredient(validatedData);
+      res.json(ingredient);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid ingredient data" });
     }
   });
 

@@ -1,22 +1,34 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Users, Flame, Trash2, ExternalLink } from "lucide-react";
-import { type Recipe } from "@shared/schema";
+import { type FavoriteRecipe } from "@shared/schema";
+import { useFavoritesStore } from "@/lib/favorites-store";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Favorites() {
-  const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([]);
+  const { favorites, loadFavorites, removeFavorite, isLoading } = useFavoritesStore();
+  const { toast } = useToast();
 
   useEffect(() => {
-    const recipes = JSON.parse(localStorage.getItem('favoriteRecipes') || '[]');
-    setSavedRecipes(recipes);
-  }, []);
+    loadFavorites();
+  }, [loadFavorites]);
 
-  const handleRemoveRecipe = (recipeId: number) => {
-    const updatedRecipes = savedRecipes.filter(recipe => recipe.id !== recipeId);
-    setSavedRecipes(updatedRecipes);
-    localStorage.setItem('favoriteRecipes', JSON.stringify(updatedRecipes));
+  const handleRemoveRecipe = async (recipeId: number) => {
+    try {
+      await removeFavorite(recipeId);
+      toast({
+        title: "Recipe removed",
+        description: "Recipe has been removed from your favorites.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to remove recipe. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -27,13 +39,17 @@ export default function Favorites() {
             Saved Recipes
           </h1>
           <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            Your collection of favorite meal inspirations ({savedRecipes.length} recipes)
+            Your collection of favorite meal inspirations ({favorites.length} recipes)
           </p>
         </div>
 
-        {savedRecipes.length > 0 ? (
+        {isLoading ? (
+          <div className="text-center py-12">
+            <p className="text-gray-600">Loading your saved recipes...</p>
+          </div>
+        ) : favorites.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {savedRecipes.map((recipe) => (
+            {favorites.map((recipe) => (
               <Card key={recipe.id} className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl geometric-shadow">
                 <CardContent className="p-0">
                   {/* Recipe Image */}
@@ -50,7 +66,7 @@ export default function Favorites() {
                       }}
                     />
                     <Button
-                      onClick={() => handleRemoveRecipe(recipe.id)}
+                      onClick={() => handleRemoveRecipe(recipe.recipeId)}
                       variant="destructive"
                       size="sm"
                       className="absolute top-2 right-2 w-8 h-8 p-0"

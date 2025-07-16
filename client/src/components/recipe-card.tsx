@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Heart, RotateCcw, Clock, Users, Flame, Lightbulb, ChevronDown, ChevronUp, Star, ExternalLink } from "lucide-react";
 import { type Recipe } from "@shared/schema";
+import { useFavoritesStore } from "@/lib/favorites-store";
+import { useToast } from "@/hooks/use-toast";
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -18,30 +20,44 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
   const [imageLoaded, setImageLoaded] = useState(false);
   const [ingredientsExpanded, setIngredientsExpanded] = useState(false);
   const [instructionsExpanded, setInstructionsExpanded] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  
+  const { addFavorite, removeFavorite, isFavorite, loadFavorites } = useFavoritesStore();
+  const { toast } = useToast();
 
-  // Reset save state when recipe changes (always start with "Save Recipe")
+  // Load favorites when component mounts
   useEffect(() => {
-    setIsSaved(false);
-  }, [recipe?.id]);
+    loadFavorites();
+  }, [loadFavorites]);
 
-  const handleSaveRecipe = () => {
-    if (!recipe) return;
+  const handleSaveRecipe = async () => {
+    if (!recipe || isSaving) return;
     
-    const savedRecipes = JSON.parse(localStorage.getItem('favoriteRecipes') || '[]');
-    const isAlreadySaved = savedRecipes.some((saved: any) => saved.id === recipe.id);
-    
-    if (isAlreadySaved) {
-      // Remove from favorites
-      const updatedRecipes = savedRecipes.filter((saved: any) => saved.id !== recipe.id);
-      localStorage.setItem('favoriteRecipes', JSON.stringify(updatedRecipes));
-      setIsSaved(false);
-    } else {
-      // Add to favorites
-      const recipeToSave = { ...recipe, savedAt: new Date().toISOString() };
-      savedRecipes.push(recipeToSave);
-      localStorage.setItem('favoriteRecipes', JSON.stringify(savedRecipes));
-      setIsSaved(true);
+    setIsSaving(true);
+    try {
+      const isCurrentlyFavorite = isFavorite(recipe.id);
+      
+      if (isCurrentlyFavorite) {
+        await removeFavorite(recipe.id);
+        toast({
+          title: "Removed from favorites",
+          description: "Recipe has been removed from your favorites.",
+        });
+      } else {
+        await addFavorite(recipe);
+        toast({
+          title: "Saved to favorites!",
+          description: "Recipe has been added to your favorites.",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to update favorites. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -222,14 +238,15 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
       <div className="flex space-x-3">
         <Button
           onClick={handleSaveRecipe}
+          disabled={isSaving}
           className={`flex-1 font-semibold py-3 px-6 rounded-xl transition-colors geometric-shadow ${
-            isSaved 
+            isFavorite(recipe.id) 
               ? "bg-coral-600 hover:bg-coral-700 text-white" 
               : "bg-coral-500 hover:bg-coral-600 text-white"
           }`}
         >
-          <Star className={`w-4 h-4 mr-2 ${isSaved ? 'fill-current' : ''}`} />
-          {isSaved ? "Saved!" : "Save Recipe"}
+          <Star className={`w-4 h-4 mr-2 ${isFavorite(recipe.id) ? 'fill-current' : ''}`} />
+          {isSaving ? "Saving..." : isFavorite(recipe.id) ? "Saved!" : "Save Recipe"}
         </Button>
         {onShuffle && (
           <Button

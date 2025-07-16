@@ -16,40 +16,31 @@ export default function Home() {
     setCurrentRecipe 
   } = useSpinnerStore();
 
-  // Get user-added ingredients from store
-  const { ingredients: userIngredients } = useIngredientStore();
+  // Get ingredients from database-backed store
+  const { ingredients: userIngredients, loadIngredients } = useIngredientStore();
+  
+  // Load ingredients on component mount
+  useEffect(() => {
+    loadIngredients();
+  }, [loadIngredients]);
 
-  // Fetch default ingredients from server
-  const { data: defaultIngredients } = useQuery<Ingredient[]>({
-    queryKey: ["/api/ingredients"],
-  });
+
 
   // Fetch user profile for dietary filtering
   const { data: userProfile } = useQuery<UserProfile>({
     queryKey: ["/api/profile"],
   });
 
-  // Combine and filter ingredients based on user preferences
+  // Use ingredients directly from database (they're already combined and seeded)
   const allIngredients = useMemo(() => {
-    if (!defaultIngredients) return userIngredients;
-    
-    // Combine default and user ingredients
-    const combined = [...defaultIngredients, ...userIngredients];
-    
-    // Remove duplicates based on name (case-insensitive)
-    const uniqueIngredients = combined.filter((ingredient, index) => {
-      return combined.findIndex(i => 
-        i.name.toLowerCase().trim() === ingredient.name.toLowerCase().trim() && 
-        i.category === ingredient.category
-      ) === index;
-    });
+    if (!userIngredients || userIngredients.length === 0) return [];
     
     // Filter based on dietary restrictions
     if (!userProfile?.dietaryRestrictions || userProfile.dietaryRestrictions.length === 0) {
-      return uniqueIngredients;
+      return userIngredients;
     }
     
-    return uniqueIngredients.filter(ingredient => {
+    return userIngredients.filter(ingredient => {
       // Apply dietary restriction filters
       const restrictions = userProfile.dietaryRestrictions || [];
       
@@ -87,7 +78,7 @@ export default function Home() {
       
       return true;
     });
-  }, [defaultIngredients, userIngredients, userProfile]);
+  }, [userIngredients, userProfile]);
 
   // Add shuffle counter to force new recipes when shuffling
   const [shuffleCount, setShuffleCount] = useState(0);
@@ -177,9 +168,9 @@ export default function Home() {
                 <div className="text-xs bg-gray-100 px-3 py-1 rounded-full text-gray-600">
                   {allIngredients.length} total ingredients
                 </div>
-                {defaultIngredients && userIngredients.length > 0 && (
+                {userIngredients.length > 0 && (
                   <div className="text-xs bg-coral-100 px-3 py-1 rounded-full text-coral-700">
-                    {userIngredients.length} custom added
+                    {userIngredients.length} ingredients loaded
                   </div>
                 )}
                 {userProfile?.dietaryRestrictions && userProfile.dietaryRestrictions.length > 0 && (

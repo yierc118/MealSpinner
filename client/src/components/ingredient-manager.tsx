@@ -35,13 +35,14 @@ export default function IngredientManager() {
     addIngredient, 
     removeIngredient, 
     getIngredientsByCategory,
-    resetToDefaults 
+    resetToDefaults,
+    loadIngredients
   } = useIngredientStore();
 
-  // Fetch default ingredients for duplicate checking
-  const { data: defaultIngredients } = useQuery<Ingredient[]>({
-    queryKey: ["/api/ingredients"],
-  });
+  // Load ingredients on component mount
+  useEffect(() => {
+    loadIngredients();
+  }, [loadIngredients]);
 
   const form = useForm<AddIngredientForm>({
     resolver: zodResolver(addIngredientSchema),
@@ -70,7 +71,7 @@ export default function IngredientManager() {
   const onSubmit = async (data: AddIngredientForm) => {
     setIsGenerating(true);
     try {
-      await addIngredient(data.name, data.category, defaultIngredients || []);
+      await addIngredient(data.name, data.category);
       form.reset();
       toast({
         title: "Ingredient added!",

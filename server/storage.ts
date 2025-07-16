@@ -3,6 +3,7 @@ import {
   ingredients, 
   recipes, 
   userProfiles,
+  favoriteRecipes,
   type User, 
   type InsertUser,
   type Ingredient,
@@ -10,8 +11,12 @@ import {
   type Recipe,
   type InsertRecipe,
   type UserProfile,
-  type InsertUserProfile
+  type InsertUserProfile,
+  type FavoriteRecipe,
+  type InsertFavoriteRecipe
 } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -34,6 +39,12 @@ export interface IStorage {
   getUserProfile(): Promise<UserProfile | undefined>;
   createUserProfile(profile: InsertUserProfile): Promise<UserProfile>;
   updateUserProfile(profile: Partial<UserProfile>): Promise<UserProfile>;
+  
+  // Favorites operations
+  getFavoriteRecipes(): Promise<FavoriteRecipe[]>;
+  addFavoriteRecipe(recipe: InsertFavoriteRecipe): Promise<FavoriteRecipe>;
+  removeFavoriteRecipe(recipeId: number): Promise<boolean>;
+  isFavoriteRecipe(recipeId: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -41,20 +52,24 @@ export class MemStorage implements IStorage {
   private ingredients: Map<number, Ingredient>;
   private recipes: Map<number, Recipe>;
   private userProfiles: Map<number, UserProfile>;
+  private favoriteRecipes: Map<number, FavoriteRecipe>;
   private currentUserId: number;
   private currentIngredientId: number;
   private currentRecipeId: number;
   private currentProfileId: number;
+  private currentFavoriteId: number;
 
   constructor() {
     this.users = new Map();
     this.ingredients = new Map();
     this.recipes = new Map();
     this.userProfiles = new Map();
+    this.favoriteRecipes = new Map();
     this.currentUserId = 1;
     this.currentIngredientId = 1;
     this.currentRecipeId = 1;
     this.currentProfileId = 1;
+    this.currentFavoriteId = 1;
     
     this.seedData();
   }
@@ -257,6 +272,151 @@ export class MemStorage implements IStorage {
     this.userProfiles.set(updated.id, updated);
     return updated;
   }
+
+  async getFavoriteRecipes(): Promise<FavoriteRecipe[]> {
+    return Array.from(this.favoriteRecipes.values());
+  }
+
+  async addFavoriteRecipe(insertFavorite: InsertFavoriteRecipe): Promise<FavoriteRecipe> {
+    const id = this.currentFavoriteId++;
+    const favorite: FavoriteRecipe = { 
+      ...insertFavorite, 
+      id, 
+      savedAt: new Date().toISOString() 
+    };
+    this.favoriteRecipes.set(id, favorite);
+    return favorite;
+  }
+
+  async removeFavoriteRecipe(recipeId: number): Promise<boolean> {
+    const favorites = Array.from(this.favoriteRecipes.entries());
+    const favoriteEntry = favorites.find(([_, fav]) => fav.recipeId === recipeId);
+    if (favoriteEntry) {
+      this.favoriteRecipes.delete(favoriteEntry[0]);
+      return true;
+    }
+    return false;
+  }
+
+  async isFavoriteRecipe(recipeId: number): Promise<boolean> {
+    const favorites = Array.from(this.favoriteRecipes.values());
+    return favorites.some(fav => fav.recipeId === recipeId);
+  }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
+  }
+
+  async getAllIngredients(): Promise<Ingredient[]> {
+    return await db.select().from(ingredients).orderBy(ingredients.category, ingredients.name);
+  }
+
+  async getIngredientsByCategory(category: string): Promise<Ingredient[]> {
+    return await db.select().from(ingredients)
+      .where(eq(ingredients.category, category))
+      .orderBy(ingredients.name);
+  }
+
+  async createIngredient(insertIngredient: InsertIngredient): Promise<Ingredient> {
+    const [ingredient] = await db
+      .insert(ingredients)
+      .values(insertIngredient)
+      .returning();
+    return ingredient;
+  }
+
+  async getAllRecipes(): Promise<Recipe[]> {
+    return await db.select().from(recipes).orderBy(recipes.id);
+  }
+
+  async getRecipeById(id: number): Promise<Recipe | undefined> {
+    const [recipe] = await db.select().from(recipes).where(eq(recipes.id, id));
+    return recipe || undefined;
+  }
+
+  async getRecipesByIngredients(protein: string, veggie: string, carb: string): Promise<Recipe[]> {
+    // For dynamic recipes, we'll return empty array as they're generated on-demand via AI
+    return [];
+  }
+
+  async createRecipe(insertRecipe: InsertRecipe): Promise<Recipe> {
+    const [recipe] = await db
+      .insert(recipes)
+      .values(insertRecipe)
+      .returning();
+    return recipe;
+  }
+
+  async getUserProfile(): Promise<UserProfile | undefined> {
+    const [profile] = await db.select().from(userProfiles).limit(1);
+    return profile || undefined;
+  }
+
+  async createUserProfile(insertProfile: InsertUserProfile): Promise<UserProfile> {
+    const [profile] = await db
+      .insert(userProfiles)
+      .values(insertProfile)
+      .returning();
+    return profile;
+  }
+
+  async updateUserProfile(updateProfile: Partial<UserProfile>): Promise<UserProfile> {
+    const existing = await this.getUserProfile();
+    if (!existing) {
+      throw new Error("No user profile found");
+    }
+    
+    const [updated] = await db
+      .update(userProfiles)
+      .set(updateProfile)
+      .where(eq(userProfiles.id, existing.id))
+      .returning();
+    return updated;
+  }
+  
+  async getFavoriteRecipes(): Promise<FavoriteRecipe[]> {
+    return await db.select().from(favoriteRecipes).orderBy(favoriteRecipes.savedAt);
+  }
+
+  async addFavoriteRecipe(insertFavorite: InsertFavoriteRecipe): Promise<FavoriteRecipe> {
+    const [favorite] = await db
+      .insert(favoriteRecipes)
+      .values(insertFavorite)
+      .returning();
+    return favorite;
+  }
+
+  async removeFavoriteRecipe(recipeId: number): Promise<boolean> {
+    const result = await db
+      .delete(favoriteRecipes)
+      .where(eq(favoriteRecipes.recipeId, recipeId));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async isFavoriteRecipe(recipeId: number): Promise<boolean> {
+    const [favorite] = await db
+      .select()
+      .from(favoriteRecipes)
+      .where(eq(favoriteRecipes.recipeId, recipeId))
+      .limit(1);
+    return !!favorite;
+  }
+}
+
+export const storage = new DatabaseStorage();

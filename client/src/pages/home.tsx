@@ -239,14 +239,6 @@ export default function Home() {
               <div className="text-6xl mb-4">👨‍🍳</div>
               <h3 className="text-xl font-semibold text-gray-800 mb-2">The AI chef is stumped — try spinning again!</h3>
               <p className="text-gray-600">Sometimes even the best chefs need a fresh perspective on ingredients!</p>
-              <div className="mt-6">
-                <button
-                  onClick={() => refetchRecipes()}
-                  className="px-6 py-2 bg-coral-500 hover:bg-coral-600 text-white rounded-lg font-medium transition-colors"
-                >
-                  Try Again
-                </button>
-              </div>
             </CardContent>
           </Card>
         </section>

@@ -6,6 +6,7 @@ import OpenAI from "openai";
 import { GoogleGenAI } from "@google/genai";
 import { extractImageFromUrl } from "./image-extractor";
 import { generateImageUrlWithGemini } from "./image-generator";
+import { getFoodImageWithFallback, validateImageUrl } from "./utils/image";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -137,40 +138,23 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
 
       const recipeData = JSON.parse(recipeText);
       
-      // Try to extract image from recipe source URL if provided
-      let finalImageUrl = recipeData.imageUrl;
+      // Get the main protein for image search
+      const mainProtein = typeof protein === 'string' ? protein : 'food';
       
-      // If we have a source URL, try to extract the actual recipe image
-      if (recipeData.source && 
-          recipeData.source.url && 
-          recipeData.source.url.startsWith('http')) {
-        
-        console.log(`Attempting to extract image from source: ${recipeData.source.url}`);
-        const extractionResult = await extractImageFromUrl(recipeData.source.url);
-        
-        if (extractionResult.imageUrl) {
-          console.log(`Successfully extracted image: ${extractionResult.imageUrl}`);
-          finalImageUrl = extractionResult.imageUrl;
-        } else {
-          console.log(`Image extraction failed: ${extractionResult.error}`);
-        }
-      }
+      console.log(`Getting food image for recipe: ${recipeData.title} with protein: ${mainProtein}`);
       
-      // If no image URL provided, extraction failed, or it's a placeholder, use Gemini to find a realistic image
-      if (!finalImageUrl || finalImageUrl.includes('placeholder') || finalImageUrl === 'N/A') {
-        console.log(`No valid image found, using Gemini to generate image URL for: ${recipeData.title}`);
-        
-        const geminiImageResult = await generateImageUrlWithGemini(recipeData.title);
-        
-        if (geminiImageResult.imageUrl) {
-          console.log(`Gemini suggested image: ${geminiImageResult.imageUrl}`);
-          finalImageUrl = geminiImageResult.imageUrl;
+      // Use Unsplash API to get high-quality food images with fallback strategies
+      let finalImageUrl = await getFoodImageWithFallback(recipeData.title, mainProtein);
+      
+      // Validate the image URL if it's not the default fallback
+      if (finalImageUrl !== '/default-recipe.svg') {
+        console.log(`Validating image URL: ${finalImageUrl}`);
+        const isValid = await validateImageUrl(finalImageUrl);
+        if (!isValid) {
+          console.log('Image validation failed, using default image');
+          finalImageUrl = '/default-recipe.svg';
         } else {
-          console.log(`Gemini image generation failed: ${geminiImageResult.error}`);
-          
-          // Final fallback to default recipe image
-          console.log("Using default recipe image fallback");
-          finalImageUrl = "/default-recipe.svg";
+          console.log('Image validation successful');
         }
       }
       
@@ -179,7 +163,7 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
         id: 1, // Temporary ID for dynamic recipes
         title: recipeData.title,
         description: recipeData.description || "",
-        imageUrl: finalImageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
+        imageUrl: finalImageUrl,
         cookingTime: recipeData.cookingTime || 30,
         servings: recipeData.servings || 4,
         calories: recipeData.calories || 0,

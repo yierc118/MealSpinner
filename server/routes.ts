@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertUserProfileSchema } from "@shared/schema";
 import OpenAI from "openai";
 import { GoogleGenAI } from "@google/genai";
+import { extractImageFromUrl } from "./image-extractor";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -60,7 +61,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const prompt = `Find a real-world recipe that includes these three main ingredients: ${protein}, ${veggie}, and ${carb}${dietaryText}${nutritionText}. 
 
-Please search for an authentic recipe from reputable cooking websites or cookbooks and return the information in this exact JSON format:
+Please search for an authentic recipe from reputable cooking websites or cookbooks and return the information in this exact JSON format. If you find the recipe from a website, include the full URL in the source field:
 
 {
   "title": "Recipe Name",
@@ -76,7 +77,7 @@ Please search for an authentic recipe from reputable cooking websites or cookboo
   "keyIngredients": ["ingredient1", "ingredient2", "ingredient3"],
   "instructions": ["Step 1", "Step 2", "Step 3"],
   "cookingTip": "One helpful cooking tip",
-  "source": "Website or cookbook source"
+  "source": "Full website URL or cookbook source (if from website, include complete URL like https://example.com/recipe)"
 }
 
 Make sure the recipe is authentic, includes all three specified ingredients, and matches the dietary requirements. Provide realistic nutritional estimates per serving.`;
@@ -122,8 +123,26 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
 
       const recipeData = JSON.parse(recipeText);
       
-      // If no image URL provided or it's a placeholder, generate a food-specific image URL
+      // Try to extract image from recipe source URL if provided
       let finalImageUrl = recipeData.imageUrl;
+      
+      // If we have a source URL, try to extract the actual recipe image
+      if (recipeData.source && 
+          recipeData.source !== 'AI Generated' && 
+          recipeData.source.startsWith('http')) {
+        
+        console.log(`Attempting to extract image from source: ${recipeData.source}`);
+        const extractionResult = await extractImageFromUrl(recipeData.source);
+        
+        if (extractionResult.imageUrl) {
+          console.log(`Successfully extracted image: ${extractionResult.imageUrl}`);
+          finalImageUrl = extractionResult.imageUrl;
+        } else {
+          console.log(`Image extraction failed: ${extractionResult.error}`);
+        }
+      }
+      
+      // If no image URL provided, extraction failed, or it's a placeholder, generate a food-specific image URL
       if (!finalImageUrl || finalImageUrl.includes('placeholder') || finalImageUrl === 'N/A') {
         // Use Unsplash for reliable food photography based on ingredients
         const searchTerms = [protein, veggie, carb].join('-').toLowerCase().replace(/\s+/g, '-');

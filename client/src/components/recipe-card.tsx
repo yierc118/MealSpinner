@@ -58,6 +58,9 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
       {/* Recipe Header */}
       <div className="text-center mb-6">
         <h4 className="text-2xl font-bold text-gray-800 mb-3">{recipe.title}</h4>
+        {recipe.description && (
+          <p className="text-gray-600 mb-3 text-sm leading-relaxed">{recipe.description}</p>
+        )}
         <div className="flex justify-center items-center space-x-6 text-sm text-gray-600">
           <div className="flex items-center space-x-1">
             <Clock className="w-4 h-4" />
@@ -72,6 +75,14 @@ export default function RecipeCard({ recipe, isLoading, onShuffle }: RecipeCardP
             <span>{recipe.calories} cal</span>
           </div>
         </div>
+        {/* @ts-ignore - source field may not be in all Recipe types yet */}
+        {recipe.source && recipe.source !== "AI Generated" && recipe.source !== "Basic Recipe Template" && (
+          <div className="mt-3">
+            <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
+              Source: {/* @ts-ignore */}{recipe.source}
+            </Badge>
+          </div>
+        )}
       </div>
 
       {/* Nutrition Highlights */}

@@ -91,8 +91,38 @@ export default function Home() {
   }, [defaultIngredients, userIngredients, userProfile]);
 
   const { data: recipes, isLoading: recipesLoading } = useQuery<Recipe[]>({
-    queryKey: ["/api/recipes/search", selectedIngredients.protein?.name, selectedIngredients.veggie?.name, selectedIngredients.carb?.name],
+    queryKey: [
+      "/api/recipes/search", 
+      selectedIngredients.protein?.name, 
+      selectedIngredients.veggie?.name, 
+      selectedIngredients.carb?.name,
+      userProfile?.nutritionStyle,
+      userProfile?.dietaryRestrictions
+    ],
     enabled: !!(selectedIngredients.protein && selectedIngredients.veggie && selectedIngredients.carb),
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        protein: selectedIngredients.protein!.name,
+        veggie: selectedIngredients.veggie!.name,
+        carb: selectedIngredients.carb!.name,
+      });
+      
+      if (userProfile?.nutritionStyle) {
+        params.append('nutritionStyle', userProfile.nutritionStyle);
+      }
+      
+      if (userProfile?.dietaryRestrictions) {
+        userProfile.dietaryRestrictions.forEach(restriction => {
+          params.append('dietaryRestrictions', restriction);
+        });
+      }
+      
+      const response = await fetch(`/api/recipes/search?${params}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch recipes');
+      }
+      return response.json();
+    }
   });
 
   const currentRecipe = recipes && recipes.length > 0 ? recipes[0] : null;
@@ -152,22 +182,40 @@ export default function Home() {
       </section>
 
       {/* Recipe Section */}
-      {currentRecipe && (
+      {(currentRecipe || recipesLoading) && (
         <section>
           <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl geometric-shadow isometric-card">
             <CardContent className="p-6 sm:p-8">
               <div className="text-center mb-8">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2">Recipe Suggestion</h3>
-                <p className="text-gray-600">Based on your current combination</p>
+                <h3 className="text-2xl font-bold text-gray-800 mb-2">
+                  {recipesLoading ? "AI Recipe Generator" : "Recipe Suggestion"}
+                </h3>
+                <p className="text-gray-600">
+                  {recipesLoading 
+                    ? "Gemini AI is finding the perfect recipe for your combination..." 
+                    : "Based on your current combination"
+                  }
+                </p>
               </div>
               
-              <RecipeCard 
-                recipe={currentRecipe}
-                isLoading={recipesLoading}
-                onShuffle={() => {
-                  // TODO: Implement recipe shuffling
-                }}
-              />
+              {recipesLoading ? (
+                <div className="max-w-2xl mx-auto">
+                  <div className="text-center py-12">
+                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-coral-500 mb-4"></div>
+                    <p className="text-gray-600 text-sm">Searching for authentic recipes...</p>
+                  </div>
+                </div>
+              ) : (
+                currentRecipe && (
+                  <RecipeCard 
+                    recipe={currentRecipe}
+                    isLoading={false}
+                    onShuffle={() => {
+                      // TODO: Implement recipe shuffling
+                    }}
+                  />
+                )
+              )}
             </CardContent>
           </Card>
         </section>

@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, json, varchar, timestamp, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, json, varchar, timestamp, jsonb, index, bigint } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -37,7 +37,7 @@ export const ingredients = pgTable("ingredients", {
 });
 
 export const recipes = pgTable("recipes", {
-  id: serial("id").primaryKey(),
+  id: bigint("id", { mode: "number" }).primaryKey(),
   title: text("title").notNull(),
   description: text("description"),
   imageUrl: text("image_url"),
@@ -79,7 +79,7 @@ export const userProfiles = pgTable("user_profiles", {
 
 export const favoriteRecipes = pgTable("favorite_recipes", {
   id: serial("id").primaryKey(),
-  recipeId: integer("recipe_id").notNull(),
+  recipeId: bigint("recipe_id", { mode: "number" }).notNull(),
   title: text("title").notNull(),
   description: text("description"),
   imageUrl: text("image_url"),
@@ -111,9 +111,9 @@ export const favoriteRecipes = pgTable("favorite_recipes", {
 
 export const insertUserSchema = createInsertSchema(users);
 export const insertIngredientSchema = createInsertSchema(ingredients).omit({ id: true });
-export const insertRecipeSchema = createInsertSchema(recipes).omit({ id: true });
+export const insertRecipeSchema = createInsertSchema(recipes);
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true });
-export const insertFavoriteRecipeSchema = createInsertSchema(favoriteRecipes).omit({ id: true });
+export const insertFavoriteRecipeSchema = createInsertSchema(favoriteRecipes).omit({ id: true, savedAt: true });
 
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;

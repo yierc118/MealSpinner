@@ -107,7 +107,7 @@ export class DatabaseStorage implements IStorage {
     };
     const [recipe] = await db
       .insert(recipes)
-      .values([recipeData])
+      .values(recipeData)
       .returning();
     return recipe;
   }

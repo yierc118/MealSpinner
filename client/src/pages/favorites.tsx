@@ -101,15 +101,15 @@ export default function Favorites() {
 
                     {/* Source Button */}
                     {recipe.source && recipe.source.label && recipe.source.url && (
-                      <div className="mt-2">
+                      <div className="mt-2 overflow-hidden">
                         <Button
                           variant="outline"
                           size="sm"
-                          className="text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 h-auto py-1.5 px-2 w-full truncate"
+                          className="text-xs bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 h-auto py-1.5 px-2 max-w-full flex items-center justify-start overflow-hidden"
                           onClick={() => window.open(recipe.source.url, '_blank', 'noopener,noreferrer')}
                         >
                           <ExternalLink className="w-3 h-3 mr-1 flex-shrink-0" />
-                          <span className="truncate">{recipe.source.label}</span>
+                          <span className="truncate block">{recipe.source.label}</span>
                         </Button>
                       </div>
                     )}

@@ -25,7 +25,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Initialize Gemini AI
-  const genai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY || "" });
+  const genai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_MEAL_SPINNER || "" });
   
   // Get all ingredients
   app.get("/api/ingredients", async (req, res) => {
@@ -105,7 +105,7 @@ If you cannot find a specific recipe image URL, provide a realistic food photogr
 Make sure the recipe is authentic, includes all three specified ingredients, and matches the dietary requirements. Provide realistic nutritional estimates per serving.`;
 
       const response = await genai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-2.0-flash",
         config: {
           responseMimeType: "application/json",
           responseSchema: {

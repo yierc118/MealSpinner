@@ -7,8 +7,8 @@ export interface ImageGenerationResult {
 
 export async function generateImageUrlWithGemini(recipeTitle: string): Promise<ImageGenerationResult> {
   try {
-    const genai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY || "" });
-    const model = genai.models.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const genai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_MEAL_SPINNER || "" });
+    const model = genai.models.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     const prompt = `Based on this recipe title: "${recipeTitle}", provide a realistic food photography URL that would represent this dish well. 
 

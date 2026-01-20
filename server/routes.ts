@@ -192,7 +192,7 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
         })) || [],
         instructions: recipeData.instructions || [],
         cookingTips: recipeData.cookingTip || "",
-        requiredIngredients: { protein, veggie, carb },
+        requiredIngredients: { protein: protein as string, veggie: veggie as string, carb: carb as string },
         source: recipeData.source || null
       };
       
@@ -200,11 +200,16 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
     } catch (error) {
       console.error("Recipe search error:", error);
       
+      // Get the query parameters safely for fallback
+      const proteinName = typeof protein === 'string' ? protein : 'Protein';
+      const veggieName = typeof veggie === 'string' ? veggie : 'Vegetables';
+      const carbName = typeof carb === 'string' ? carb : 'Carbs';
+      
       // Fallback: Return a basic structured response
       const fallbackRecipe = {
         id: Date.now(), // Generate unique ID based on timestamp
-        title: `${typeof protein === 'string' ? protein : ''} with ${typeof veggie === 'string' ? veggie : ''} and ${typeof carb === 'string' ? carb : ''}`,
-        description: `A simple and nutritious meal combining ${protein}, ${veggie}, and ${carb}.`,
+        title: `${proteinName} with ${veggieName} and ${carbName}`,
+        description: `A simple and nutritious meal combining ${proteinName}, ${veggieName}, and ${carbName}.`,
         imageUrl: "/default-recipe.svg",
         cookingTime: 25,
         servings: 4,
@@ -214,20 +219,20 @@ Make sure the recipe is authentic, includes all three specified ingredients, and
         fats: 10,
         fiber: 5,
         ingredients: [
-          { name: protein as string, amount: "1 serving", category: "protein" },
-          { name: veggie as string, amount: "1 cup", category: "veggie" },
-          { name: carb as string, amount: "1 serving", category: "carb" }
+          { name: proteinName, amount: "1 serving", category: "protein" },
+          { name: veggieName, amount: "1 cup", category: "veggie" },
+          { name: carbName, amount: "1 serving", category: "carb" }
         ],
         instructions: [
           "Prepare your ingredients by washing and chopping as needed",
-          `Cook the ${carb} according to package directions`,
-          `Prepare the ${protein} by your preferred cooking method`,
-          `Cook the ${veggie} until tender but still crisp`,
+          `Cook the ${carbName} according to package directions`,
+          `Prepare the ${proteinName} by your preferred cooking method`,
+          `Cook the ${veggieName} until tender but still crisp`,
           "Combine all ingredients and season to taste",
           "Serve hot and enjoy!"
         ],
         cookingTips: "Season with herbs and spices to enhance flavor",
-        requiredIngredients: { protein, veggie, carb },
+        requiredIngredients: { protein: proteinName, veggie: veggieName, carb: carbName },
         source: "Basic Recipe Template"
       };
       
